@@ -56696,3 +56696,4 @@ app.modules.separate_checks.sitemap_check.errors.NoSitemapAvailableError: no sit
 2026-10-28T18:15:11 | INFO | app | redirect_check.domain_check: progress state=PROGRESS phase=checking audit_id=d9843b47-c856-4319-b10a-a9e0d0dccb97
 2026-10-28T18:15:11 | INFO | app | RedirectCheckService: analysis complete audit_id=d9843b47-c856-4319-b10a-a9e0d0dccb97 total=10 findings=1 status=warning
 2026-10-28T18:15:12 | INFO | app | redirect_check.domain_check: COMPLETED audit_id=d9843b47-c856-4319-b10a-a9e0d0dccb97 status=completed total_checked=10 total_findings=1 cost=23.174s
+2026-10-29T01:23:55 | INFO | app | Celery broker pre-warm started in background
