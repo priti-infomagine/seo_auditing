@@ -33,6 +33,7 @@ class PlaywrightRenderer:
                 render_mode="browser",
                 render_reason="playwright_not_installed",
                 console_errors=["Playwright package is not installed"],
+                http_version=None,
             )
 
         start_time = time.perf_counter()
@@ -41,6 +42,7 @@ class PlaywrightRenderer:
         failed_requests: List[Dict] = []
         response_headers: Dict[str, str] = {}
         status_code = 200
+        network_requests: List[Dict[str, Any]] = []
 
         async with self.pool.get_page(self.config) as page:
             if not page:
@@ -54,6 +56,7 @@ class PlaywrightRenderer:
                     render_mode="browser",
                     render_reason="browser_acquisition_failed",
                     console_errors=["Could not acquire browser page"],
+                    http_version=None,
                 )
 
             # Event listeners
@@ -63,6 +66,17 @@ class PlaywrightRenderer:
                 "url": req.url,
                 "failure": req.failure.error_text if (req.failure and hasattr(req.failure, "error_text")) else (str(req.failure) if req.failure else "unknown"),
             }))
+            
+            # Capture all network requests (sub-resources only, not main navigation)
+            def on_request(request):
+                if not request.is_navigation_request():
+                    network_requests.append({
+                        "url": request.url,
+                        "resource_type": request.resource_type,
+                        "method": request.method,
+                        "frame": request.frame.url if request.frame else None,
+                    })
+            page.on("request", on_request)
 
             try:
                 response = await page.goto(
@@ -73,6 +87,7 @@ class PlaywrightRenderer:
                 if response:
                     status_code = response.status
                     response_headers = {k.lower(): v for k, v in (await response.all_headers()).items()}
+                    http_version = response.http_version
 
                 # Wait for network idle or fallback timeout
                 try:
@@ -96,6 +111,8 @@ class PlaywrightRenderer:
                     console_errors=console_errors,
                     js_errors=js_errors,
                     failed_requests=failed_requests,
+                    http_version=http_version,
+                    network_requests=network_requests,
                 )
 
             except Exception as exc:
@@ -112,4 +129,6 @@ class PlaywrightRenderer:
                     console_errors=console_errors + [str(exc)],
                     js_errors=js_errors,
                     failed_requests=failed_requests,
+                    http_version=None,
+                    network_requests=network_requests,
                 )

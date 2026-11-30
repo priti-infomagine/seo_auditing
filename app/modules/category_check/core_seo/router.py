@@ -23,7 +23,7 @@ from app.modules.separate_checks.sitemap_check.errors import (
     NO_SITEMAP_MESSAGE,
     NoSitemapAvailableError,
 )
-from .events import EventBus
+from .events import EventBus, REDIS_TTL_SECONDS
 from .models import CoreSEOEventType
 from .page_discoverer import PageDiscoverer
 from .pipeline import CoreSEOCrawlerService
@@ -132,16 +132,31 @@ async def get_audit_status(audit_id: str):
     if status_data.get("status") == "unknown":
         raise HTTPException(status_code=404, detail=f"Audit {audit_id} not found")
 
-    events = EventBus.get_events_for_audit(audit_id)
-    status_data["events"] = [
-        {
+    # Merge events from both core_seo and content Redis streams
+    core_events = EventBus.get_events_for_audit(audit_id)
+    from ..content.events import ContentEventBus
+    content_events = ContentEventBus.get_events_for_audit(audit_id)
+
+    # Interleave and sort by timestamp for a unified event timeline
+    all_events = []
+    for e in core_events:
+        all_events.append({
             "event_type": e.event_type,
             "url": e.url,
             "timestamp": e.timestamp,
             "payload": e.payload or e.data,
-        }
-        for e in events[-50:]
-    ]
+            "category": "core_seo",
+        })
+    for e in content_events:
+        all_events.append({
+            "event_type": e.event_type,
+            "url": e.url,
+            "timestamp": e.timestamp,
+            "payload": e.payload or e.data,
+            "category": "content",
+        })
+    all_events.sort(key=lambda e: e["timestamp"])
+    status_data["events"] = all_events[-50:]
     return CrawlStatusResponse(**status_data)
 
 
@@ -154,6 +169,9 @@ async def get_audit_report(audit_id: str):
         raise HTTPException(status_code=404, detail=f"Audit {audit_id} not found or still running")
 
     summary = result.summary or {}
+    content_info = summary.get("content_summary", {})
+    # Get content_pages from the NormalizedResult (populated by finalize_audit)
+    content_pages = getattr(result, "content_pages", []) or []
     return AuditReportResponse(
         audit_id=result.audit_id or audit_id,
         status=result.status,
@@ -166,7 +184,11 @@ async def get_audit_report(audit_id: str):
         rules_failed=summary.get("rules_failed", 0),
         pass_percentage=summary.get("pass_percentage", 0.0),
         pages=result.pages,
+        content_pages=content_pages,
         errors=[],
+        content_rules_passed=content_info.get("rules_passed", summary.get("content_rules_passed", 0)),
+        content_rules_failed=content_info.get("rules_failed", summary.get("content_rules_failed", 0)),
+        content_pass_percentage=content_info.get("pass_percentage", summary.get("content_pass_percentage", 0.0)),
     )
 
 
@@ -177,12 +199,28 @@ async def audit_websocket_http_docs(audit_id: str):
     The real-time event stream lives at the WebSocket endpoint:
         ws://host:port/api/v1/category-check/core-seo/ws/{audit_id}
 
-    Query parameters:
-        last_id  – Redis stream entry ID to resume from (default: "0" for full catch-up).
+    Query parameters (all formats supported):
+        Legacy:
+            last_seq         – Core SEO event sequence number to resume from (default: 0).
+            last_content_seq – Content event sequence number to resume from (default: 0).
+
+        Single category (one pair):
+            seq       – Sequence number to resume from.
+            category  – "core-seo" or "content".
+
+        Multiple categories (array format, recommended):
+            seq[]      – Array of sequence numbers.
+            category[] – Array of categories ("core-seo" | "content"), parallel to seq[].
+
+    Examples:
+        ?last_seq=43&last_content_seq=15
+        ?seq=43&category=core-seo
+        ?seq=15&category=content
+        ?seq[]=43&category[]=core-seo&seq[]=15&category[]=content
 
     WebSocket message format (JSON, each on its own frame):
-        {"type":"event","event_type":"<EVENT_TYPE>","audit_id":"...","url":"...","timestamp":"...","payload":{}}
-        {"type":"final","audit_id":"...","summary":{...},"pages":[...]}
+        {"type":"event","event_type":"<EVENT_TYPE>","audit_id":"...","url":"...","timestamp":"...","seq":N,"payload":{},"category":"core_seo|content"}
+        {"type":"final","audit_id":"...","summary":{...},"pages":[...],"content_pages":[...]}
 
     Event types you will receive:
         audit_started, page_discovered, page_queued, page_started,
@@ -199,24 +237,66 @@ async def audit_websocket_http_docs(audit_id: str):
 async def audit_websocket(websocket: WebSocket, audit_id: str):
     """Real-time audit progress stream via WebSocket.
 
-    Clients can pass ``?last_id=<redis_stream_entry_id>`` to resume
-    from a specific stream position. Falls back to DB snapshot when
-    Redis data has expired.
+    Reads from BOTH Redis streams — core_seo:events:{audit_id} and
+    content:events:{audit_id} — tagging each event with its ``category``
+    so the frontend can route/filter.
+
+    Clients can pass ``?last_seq=<core_seo_seq>&last_content_seq=<content_seq>``
+    to resume from a specific sequence number for each category.
+    Default is 0 (from start).
+
+    The final snapshot is sent only after BOTH core_seo and content
+    audits have completed.
     """
     await websocket.accept()
 
-    # Accept optional last_id query param
+    # Accept optional sequence query params for resumption
+    # Supported formats:
+    #   1. Legacy: ?last_seq=43&last_content_seq=15
+    #   2. Single pair: ?seq=43&category=core-seo
+    #   3. Multiple pairs: ?seq[]=43&category[]=core-seo&seq[]=15&category[]=content
     raw_query = websocket.scope.get("query_string", b"")
-    query_params: dict[str, str] = {}
+    query_params: dict[str, list[str]] = {}
     if isinstance(raw_query, bytes):
         raw_query = raw_query.decode("utf-8")
     if raw_query:
         from urllib.parse import parse_qs
-        parsed = parse_qs(raw_query)
-        for k, v in parsed.items():
-            query_params[k] = v[0] if v else ""
+        query_params = parse_qs(raw_query)
 
-    last_id = query_params.get("last_id", "0")
+    def _extract_leading_int(value: str) -> int:
+        """Extract leading integer from a string (handles malformed params like '15 ?seq=43')."""
+        import re
+        match = re.match(r'^\s*(\d+)', value)
+        return int(match.group(1)) if match else 0
+
+    def _get_seq_for_category(category: str, default: int = 0) -> int:
+        """Extract sequence number for a category from various param formats."""
+        # Format 1: Legacy params
+        if category == "core_seo":
+            if "last_seq" in query_params:
+                return _extract_leading_int(query_params["last_seq"][0])
+        elif category == "content":
+            if "last_content_seq" in query_params:
+                return _extract_leading_int(query_params["last_content_seq"][0])
+
+        # Format 2: Single pair (seq + category)
+        if "seq" in query_params and "category" in query_params:
+            if query_params["category"][0] == category:
+                return _extract_leading_int(query_params["seq"][0])
+
+        # Format 3: Array pairs (seq[] + category[])
+        if "seq[]" in query_params and "category[]" in query_params:
+            seqs = query_params["seq[]"]
+            cats = query_params["category[]"]
+            for i, cat in enumerate(cats):
+                if cat == category and i < len(seqs):
+                    return _extract_leading_int(seqs[i])
+
+        return default
+
+    # Use sequence numbers for resumption (default 0 = from start)
+    last_core_seq = _get_seq_for_category("core_seo")
+    last_content_seq = _get_seq_for_category("content")
 
     # Establish Redis client once — reused for all stream reads below.
     import redis
@@ -230,11 +310,12 @@ async def audit_websocket(websocket: WebSocket, audit_id: str):
         await websocket.close(code=1011, reason="Redis unavailable")
         return
 
-    stream_key = f"core_seo:events:{audit_id}"
+    core_stream_key = f"core_seo:events:{audit_id}"
+    content_stream_key = f"content:events:{audit_id}"
 
-    async def _send_event(evt: dict) -> bool:
-        """Send a single event dict as a JSON frame. Returns False if the client
-        has disconnected so callers can break out of the event loop."""
+    async def _send_event(evt: dict, category: str = "core_seo") -> bool:
+        """Send a single event dict as a JSON frame with category tag.
+        Returns False if the client has disconnected."""
         try:
             await websocket.send_text(
                 json.dumps({
@@ -243,7 +324,9 @@ async def audit_websocket(websocket: WebSocket, audit_id: str):
                     "audit_id": evt.get("audit_id", audit_id),
                     "url": evt.get("url", ""),
                     "timestamp": evt.get("timestamp", ""),
+                    "seq": evt.get("seq", 0),
                     "payload": evt.get("data", {}),
+                    "category": category,
                 })
             )
             return True
@@ -255,8 +338,7 @@ async def audit_websocket(websocket: WebSocket, audit_id: str):
 
         Returns:
             True  — snapshot sent successfully.
-            None  — report not ready yet (audit_completed but report not
-                    in Redis).  Caller should keep waiting.
+            None  — report not ready yet.
             False — client disconnected mid-send.
         """
         report = get_service().get_report(audit_id)
@@ -268,6 +350,7 @@ async def audit_websocket(websocket: WebSocket, audit_id: str):
                         "audit_id": audit_id,
                         "summary": report.summary,
                         "pages": report.pages,
+                        "content_pages": getattr(report, "content_pages", []),
                     })
                 )
                 return True
@@ -276,19 +359,23 @@ async def audit_websocket(websocket: WebSocket, audit_id: str):
         return None
 
     async def _safe_close(**kwargs) -> None:
-        """Close the WebSocket, ignoring errors if the connection is already
-        closing/closed (common when the client disconnects mid-stream)."""
+        """Close the WebSocket, ignoring errors if already closing."""
         try:
             await websocket.close(**kwargs)
         except (WebSocketDisconnect, RuntimeError):
             pass
 
+    def _is_core_completed() -> bool:
+        state = EventBus.get_audit_state(audit_id)
+        return state.get("status") == "completed"
+
+    def _is_content_completed() -> bool:
+        from ..content.events import ContentEventBus
+        state = ContentEventBus.get_audit_state(audit_id)
+        return state.get("status") == "completed"
+
     try:
         # --- Phase 1: Wait for the audit to appear in Redis ----------------
-        # FIX (race condition): Previously, if no state and no events existed,
-        # the handler closed immediately with code 1000. This caused the frontend
-        # WebSocket to open and close with zero data whenever the Celery worker
-        # hadn't started the audit yet. Now we poll for up to 30 seconds.
         state = await asyncio.to_thread(EventBus.get_audit_state, audit_id)
         if not state:
             for _ in range(_WS_WAIT_TIMEOUT):
@@ -303,80 +390,106 @@ async def audit_websocket(websocket: WebSocket, audit_id: str):
                 )
                 return
 
-        # --- Phase 2: Send catch-up events (existing events in the stream) ---
-        # FIX (blocking): Wrap sync EventBus.get_events_for_audit in to_thread
-        events = await asyncio.to_thread(EventBus.get_events_for_audit, audit_id)
-        for event in events:
+        # --- Phase 2: Send catch-up events from BOTH streams using sequence numbers ---
+        core_events = await asyncio.to_thread(
+            EventBus.get_events_for_audit_after_seq, audit_id, last_core_seq
+        )
+        from ..content.events import ContentEventBus
+        content_events = await asyncio.to_thread(
+            ContentEventBus.get_events_for_audit_after_seq, audit_id, last_content_seq
+        )
+
+        # Merge and sort by sequence number for interleaved delivery
+        all_catchup: list[tuple[str, Any]] = []
+        for e in core_events:
+            all_catchup.append(("core_seo", e))
+        for e in content_events:
+            all_catchup.append(("content", e))
+        all_catchup.sort(key=lambda pair: pair[1].seq)
+
+        for category, event in all_catchup:
             sent = await _send_event({
                 "event_type": event.event_type,
                 "audit_id": event.audit_id,
                 "url": event.url,
                 "timestamp": event.timestamp,
+                "seq": event.seq,
                 "data": event.payload or event.data,
-            })
+            }, category=category)
             if not sent:
-                # Client disconnected during catch-up
                 return
 
-        # FIX (duplicate events): After the catch-up loop, advance last_id to
-        # the newest stream entry so the xread loop only receives *new* events.
-        # Without this, xread(last_id=0) re-emits all events already sent above.
-        if events:
-            last_entries = await asyncio.to_thread(client.xrevrange, stream_key, count=1)
-            if last_entries:
-                last_id = last_entries[0][0]
+        # Update last_seq to latest received in catch-up
+        if core_events:
+            last_core_seq = core_events[-1].seq
+        if content_events:
+            last_content_seq = content_events[-1].seq
 
-        # --- Phase 3: If already completed, send the final snapshot ----------
-        state = await asyncio.to_thread(EventBus.get_audit_state, audit_id)
-        if state.get("status") == "completed":
+        # --- Phase 3: If both streams completed, send the final snapshot ----
+        core_done = _is_core_completed()
+        content_done = _is_content_completed()
+        if core_done and content_done:
             result = await _send_final(audit_id)
             if result is True:
                 await _safe_close()
                 return
             if result is False:
-                # Client disconnected
                 return
 
-        # --- Phase 4: Live-stream new events via Redis XREAD -----------------
-        # FIX (blocking): xread(block=5000) is synchronous and would freeze the
-        # entire asyncio event loop for up to 5 s per iteration. Wrapping in
-        # asyncio.to_thread keeps the loop responsive for other connections.
+        # --- Phase 4: Live-stream new events from both streams using seq filtering ---
+        # Use $ to read only new entries, then filter by seq
+        streams = {core_stream_key: "$", content_stream_key: "$"}
         while True:
             try:
                 resp = await asyncio.to_thread(
                     client.xread,
-                    {stream_key: last_id},
+                    streams,
                     count=10,
                     block=5000,
                 )
                 if resp:
-                    stream, entries = resp[0]
-                    for entry_id, fields in entries:
-                        last_id = entry_id
-                        raw = fields.get("event", "")
-                        if raw:
-                            try:
-                                evt = json.loads(raw)
-                                if not await _send_event({
-                                    "event_type": evt.get("event_type", ""),
-                                    "audit_id": evt.get("audit_id", audit_id),
-                                    "url": evt.get("url", ""),
-                                    "timestamp": evt.get("timestamp", ""),
-                                    "data": evt.get("data", {}),
-                                }):
-                                    return
-                            except (json.JSONDecodeError, TypeError):
-                                pass
+                    for stream_key, entries in resp:
+                        category = "core_seo" if stream_key == core_stream_key else "content"
+                        for entry_id, fields in entries:
+                            raw = fields.get("event", "")
+                            if raw:
+                                try:
+                                    evt = json.loads(raw)
+                                    evt_seq = evt.get("seq", 0)
 
-                # Check if audit completed
-                state = await asyncio.to_thread(EventBus.get_audit_state, audit_id)
-                if state.get("status") == "completed":
+                                    # Skip if we already sent this seq (duplicate protection)
+                                    if category == "core_seo" and evt_seq <= last_core_seq:
+                                        continue
+                                    if category == "content" and evt_seq <= last_content_seq:
+                                        continue
+
+                                    # Update last_seq
+                                    if category == "core_seo":
+                                        last_core_seq = evt_seq
+                                    else:
+                                        last_content_seq = evt_seq
+
+                                    if not await _send_event({
+                                        "event_type": evt.get("event_type", ""),
+                                        "audit_id": evt.get("audit_id", audit_id),
+                                        "url": evt.get("url", ""),
+                                        "timestamp": evt.get("timestamp", ""),
+                                        "seq": evt_seq,
+                                        "data": evt.get("data", {}),
+                                    }, category=category):
+                                        return
+                                except (json.JSONDecodeError, TypeError):
+                                    pass
+
+                # Check if both audits completed
+                core_done = _is_core_completed()
+                content_done = _is_content_completed()
+                if core_done and content_done:
                     result = await _send_final(audit_id)
                     if result is True:
                         await _safe_close()
                         return
                     if result is False:
-                        # Client disconnected
                         return
             except json.JSONDecodeError:
                 continue

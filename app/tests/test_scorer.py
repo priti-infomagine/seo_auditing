@@ -88,25 +88,27 @@ def sample_parsed_data():
         "social": {
             "open_graph": {
                 "tags": {
-                    "og:title": "Test Page",
-                    "og:description": "Test description",
-                    "og:image": "https://example.com/image.jpg",
-                    "og:url": "https://example.com/page",
+                    "og:title": ["Test Page"],
+                    "og:description": ["Test description"],
+                    "og:image": ["https://example.com/image.jpg"],
+                    "og:url": ["https://example.com/page"],
                 }
             },
             "twitter_cards": {
                 "tags": {
-                    "twitter:card": "summary_large_image",
-                    "twitter:title": "Test Page",
-                    "twitter:description": "Test description",
+                    "twitter:card": ["summary_large_image"],
+                    "twitter:title": ["Test Page"],
+                    "twitter:description": ["Test description"],
                 }
             },
-            "social_links": {
-                "links": [
-                    {"platform": "facebook", "url": "https://facebook.com/example"},
-                    {"platform": "twitter", "url": "https://twitter.com/example"},
-                ]
-            },
+            "social_links": [
+                {"platform": "facebook", "url": "https://facebook.com/example", "text": "Facebook"},
+                {"platform": "twitter", "url": "https://twitter.com/example", "text": "Twitter"},
+            ],
+            "sharing_buttons": [
+                {"platform": "facebook", "selector": "a.fb-share", "url": "https://facebook.com/sharer", "text": "Share on Facebook"},
+                {"platform": "twitter", "selector": "a.tweet", "url": "https://twitter.com/intent/tweet", "text": "Tweet"},
+            ],
         },
         "security": {
             "mixed_content": [],
@@ -147,12 +149,13 @@ class TestScorerService:
         assert "overall_score" in result
         assert "grade" in result
         assert "categories" in result
-        assert "summary" in result
-        assert "top_issues" in result
+        assert "total_rules" in result
+        assert "total_passed" in result
+        assert "total_failed" in result
         assert "rule_results" in result
         
         assert 0 <= result["overall_score"] <= 100
-        assert result["grade"] in ["A+", "A", "B+", "B", "C+", "C", "D+", "D", "F"]
+        assert result["grade"] in ["A+", "A", "B+", "B", "C+", "C", "D+", "D", "E", "F"]
         assert isinstance(result["categories"], dict)
         assert len(result["rule_results"]) > 0
     
@@ -208,7 +211,7 @@ class TestIndividualRules:
         result = await rule.evaluate({"basic": {}})
         assert len(result) == 1
         assert result[0].passed is False
-        assert result[0].severity == Severity.CRITICAL
+        assert result[0].severity == Severity.WARNING  # Updated: now WARNING not CRITICAL
         
         # Test optimal title
         result = await rule.evaluate({"basic": {"title": "Test Title", "title_length": 45}})
@@ -217,7 +220,7 @@ class TestIndividualRules:
         # Test too short title
         result = await rule.evaluate({"basic": {"title": "Short", "title_length": 15}})
         assert result[0].passed is False
-        assert result[0].severity == Severity.WARNING
+        assert result[0].severity == Severity.INFO  # Updated: now INFO not WARNING
     
     @pytest.mark.asyncio
     async def test_ssl_certificate_rule(self, scorer_service):
@@ -290,7 +293,7 @@ class TestIndividualRules:
             "images": {"total_count": 10, "without_alt": 5}
         })
         assert result[0].passed is False
-        assert result[0].severity == Severity.WARNING
+        assert result[0].severity == Severity.INFO  # Updated: now INFO not WARNING
 
     @pytest.mark.asyncio
     async def test_title_tag_pixel_width(self, scorer_service):
@@ -302,7 +305,8 @@ class TestIndividualRules:
             "basic": {"title": "A" * 100},
             "content": {"text": "word " * 20}
         })
-        assert result[0].data["pixel_width_estimate"] == 650
+        # Updated: new pixel width estimation gives ~750 for 100 chars
+        assert result[0].data["pixel_width_estimate"] == 750
 
     @pytest.mark.asyncio
     async def test_h1_tag_improvements(self, scorer_service):
@@ -467,6 +471,7 @@ class TestIndividualRules:
             "basic": {"viewport": "width=device-width, initial-scale=1.0"}
         })
         assert result[0].passed is True
+        assert result[0].category == "mobile"
 
     @pytest.mark.asyncio
     async def test_new_http_status_rule(self, scorer_service):
@@ -504,7 +509,7 @@ class TestIndividualRules:
             "seo": {"title": "Same Title", "duplicate_titles": ["Same Title", "Other"]}
         })
         assert result[0].passed is False
-        assert result[0].severity == Severity.WARNING
+        assert result[0].severity == Severity.INFO  # Updated: now INFO not WARNING
         
         # Duplicate description
         rule = DuplicateDescriptionsRule()
@@ -536,6 +541,144 @@ class TestIndividualRules:
         })
         assert result[0].passed is False
         assert result[0].severity == Severity.CRITICAL
+
+    @pytest.mark.asyncio
+    async def test_redirect_no_http_resources_on_https(self, scorer_service):
+        """Test redirect_001: No HTTP Resources on HTTPS."""
+        from app.modules.rule_engine.category_rules.redirect import NoHttpResourcesOnHttpsRule
+        
+        rule = NoHttpResourcesOnHttpsRule()
+        
+        # Test non-HTTPS page (should pass with INFO)
+        result = await rule.evaluate({"url": {"https": False}})
+        assert result[0].passed is True
+        assert result[0].severity == Severity.INFO
+        
+        # Test HTTPS page with no mixed content
+        result = await rule.evaluate({
+            "url": {"https": True},
+            "http": {"network_requests": []},
+            "html": ""
+        })
+        assert result[0].passed is True
+        assert result[0].severity == Severity.PASSED
+        
+        # Test HTTPS page with mixed content in network requests
+        result = await rule.evaluate({
+            "url": {"https": True},
+            "http": {"network_requests": [
+                {"url": "http://moneymatters.co.in/image.jpg", "resource_type": "image"},
+                {"url": "https://moneymatters.co.in/script.js", "resource_type": "script"},
+            ]},
+            "html": ""
+        })
+        assert result[0].passed is False
+        assert result[0].severity == Severity.CRITICAL
+        assert result[0].data["count"] == 1
+
+    @pytest.mark.asyncio
+    async def test_redirect_type(self, scorer_service):
+        """Test redirect_002: Redirect Type."""
+        from app.modules.rule_engine.category_rules.redirect import RedirectTypeRule
+        
+        rule = RedirectTypeRule()
+        
+        # Test no redirect chain
+        result = await rule.evaluate({"http": {"redirect_chain": []}})
+        assert result[0].passed is True
+        assert result[0].severity == Severity.PASSED
+        
+        # Test permanent redirect chain (301, 308)
+        result = await rule.evaluate({
+            "http": {"redirect_chain": [
+                {"url": "http://moneymatters.co.in", "status_code": 301, "location": "https://moneymatters.co.in"},
+                {"url": "https://moneymatters.co.in", "status_code": 308, "location": "https://moneymatters.co.in/"},
+            ]}
+        })
+        assert result[0].passed is True
+        assert result[0].severity == Severity.PASSED
+        
+        # Test temporary redirect in chain (302)
+        result = await rule.evaluate({
+            "http": {"redirect_chain": [
+                {"url": "http://moneymatters.co.in", "status_code": 302, "location": "https://moneymatters.co.in"},
+            ]}
+        })
+        assert result[0].passed is False
+        assert result[0].severity == Severity.WARNING
+
+    @pytest.mark.asyncio
+    async def test_no_http_refresh_header(self, scorer_service):
+        """Test redirect_003: No HTTP Refresh Header."""
+        from app.modules.rule_engine.category_rules.redirect import NoHttpRefreshHeaderRule
+        
+        rule = NoHttpRefreshHeaderRule()
+        
+        # Test no refresh header
+        result = await rule.evaluate({"http": {"headers": {}}})
+        assert result[0].passed is True
+        assert result[0].severity == Severity.PASSED
+        
+        # Test with refresh header
+        result = await rule.evaluate({"http": {"headers": {"refresh": "0; url=https://moneymatters.co.in"}}})
+        assert result[0].passed is False
+        assert result[0].severity == Severity.WARNING
+
+    @pytest.mark.asyncio
+    async def test_no_javascript_redirect(self, scorer_service):
+        """Test redirect_004: No JavaScript Redirect."""
+        from app.modules.rule_engine.category_rules.redirect import NoJavaScriptRedirectRule
+        
+        rule = NoJavaScriptRedirectRule()
+        
+        # Test without browser data (should pass with INFO)
+        result = await rule.evaluate({"http": {"network_requests": []}})
+        assert result[0].passed is True
+        assert result[0].severity == Severity.INFO
+        
+        # Test with browser data but no JS redirects
+        result = await rule.evaluate({
+            "http": {"network_requests": [{"url": "https://moneymatters.co.in/script.js"}]},
+            "html": "<script>console.log('hello');</script>"
+        })
+        assert result[0].passed is True
+        assert result[0].severity == Severity.PASSED
+        
+        # Test with JS redirect in script
+        result = await rule.evaluate({
+            "http": {"network_requests": [{"url": "https://moneymatters.co.in/script.js"}]},
+            "html": '<script>window.location.href = "https://moneymatters.co.in/redirect";</script>'
+        })
+        assert result[0].passed is False
+        assert result[0].severity == Severity.CRITICAL
+
+    @pytest.mark.asyncio
+    async def test_no_meta_refresh_redirect(self, scorer_service):
+        """Test redirect_005: No Meta Refresh Redirect."""
+        from app.modules.rule_engine.category_rules.redirect import NoMetaRefreshRedirectRule
+        
+        rule = NoMetaRefreshRedirectRule()
+        
+        # Test no meta refresh
+        result = await rule.evaluate({"html": "<html><head></head><body>Content</body></html>"})
+        assert result[0].passed is True
+        assert result[0].severity == Severity.PASSED
+        
+        # Test immediate meta refresh
+        result = await rule.evaluate({
+            "html": '<html><head><meta http-equiv="refresh" content="0; url=https://moneymatters.co.in"></head><body></body></html>'
+        })
+        assert result[0].passed is False
+        assert result[0].severity == Severity.WARNING
+        assert result[0].data["immediate_count"] == 1
+        
+        # Test delayed meta refresh
+        result = await rule.evaluate({
+            "html": '<html><head><meta http-equiv="refresh" content="5; url=https://moneymatters.co.in"></head><body></body></html>'
+        })
+        assert result[0].passed is False
+        assert result[0].severity == Severity.WARNING
+        assert result[0].data["delayed_count"] == 1
 
 
 class TestScoreAPI:

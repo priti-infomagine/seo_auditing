@@ -51,19 +51,20 @@ class Settings(BaseSettings):
     TZ: str = "UTC"
 
     # ── CORS ─────────────────────────────────────────────────────────
-    CORS_ORIGINS: list[str] = ["http://localhost:3000", "http://localhost:5173","http://192.168.0.24:3000"]
+    CORS_ORIGINS: list[str] = ["*"]
 
     # ── External APIs ───────b─────────────────────────────────────────
     OPENAI_API_KEY: str = ""
     GOOGLE_PAGESPEED_API_KEY: str = ""
     DATAFORSEO_LOGIN: str = ""
     DATAFORSEO_PASSWORD: str = ""
+    
 
     # ── SERP Rank Check ─────────────────────────────────────
     SERP_PROVIDER_TIMEOUT: float = 30.0
     SERP_STUCK_JOB_TIMEOUT_SECONDS: int = 90
     SERP_TOP_RESULTS_LIMIT: int = 10
-
+    BASE64_DATAFORSEO_Format: str = ""
     # ── SEO Scorer Weights ──────────────────────────────────────────
     # JSON object mapping category -> weight. Weights are normalized to sum=1.
     # Example: '{"on_page": 0.25, "technical": 0.15, "content": 0.20, "links": 0.10, "images": 0.05, "schema": 0.05, "social": 0.05, "security": 0.10, "accessibility": 0.05, "performance": 0.05}'
@@ -79,6 +80,20 @@ class Settings(BaseSettings):
     LINK_CHECK_TIMEOUT: float = 10.0
     LINK_CHECK_MAX_CONCURRENCY: int = 5
     LINK_CHECK_EXTERNAL_ENABLED: bool = True
+    # Domains that consistently block automated checks (social media, etc.)
+    # These will be skipped during external link checking to avoid false positives
+    LINK_CHECK_EXCLUDED_DOMAINS: list[str] = [
+        "linkedin.com",
+        "facebook.com",
+        "instagram.com",
+        "twitter.com",
+        "x.com",
+        "youtube.com",
+        "tiktok.com",
+        "pinterest.com",
+        "reddit.com",
+        "github.com",
+    ]
 
     # ── Link Analysis ───────────────────────────────────────────────
     LINK_ANALYSIS_MAX_PAGES: int = 2000
@@ -96,6 +111,24 @@ class Settings(BaseSettings):
     LINK_ANALYSIS_TIME_LIMIT: int = 1800
     LINK_ANALYSIS_SOFT_TIME_LIMIT: int = 1700
 
+    # ── Link Rules Thresholds ───────────────────────────────────────
+    LINK_MAX_COUNT_THRESHOLD: int = 100          # ExcessiveLinkCountRule
+    LINK_MAX_COUNT_CRITICAL_THRESHOLD: int = 200 # ExcessiveLinkCountRule
+    URL_MAX_DEPTH_THRESHOLD: int = 4             # UrlDepthRule
+    URL_MAX_DEPTH_WARNING_THRESHOLD: int = 6     # UrlDepthRule
+    DEAD_END_CHECK_ENABLED: bool = True          # DeadEndPagesRule
+
+    # ── SEO Ignore Patterns ─────────────────────────────────────────
+    # URL patterns (regex) to exclude from SEO analysis
+    # Useful for 404 pages, test pages, etc. that shouldn't be scored
+    SEO_IGNORE_PATTERNS: list[str] = [
+        r"/Users\.midasx\.in",      # 404 page on moneymatters
+        r"/404",                     # Generic 404 pages
+        r"/test",                    # Test pages
+        r"/staging",                 # Staging pages
+    ]
+    FRAGMENT_CHECK_RENDERED: bool = True         # FragmentLinkTargetsRule
+
     # ── Chat Auth ───────────────────────────────────────────────────
     CHAT_AUTH_ENABLED: bool = False
 
@@ -107,6 +140,10 @@ class Settings(BaseSettings):
     REPORT_LOGO_URL: str = "C:\\Users\\user\\Downloads\\logo.jpg"
     COMPANY_NAME: str = "Info@magine"
     COPYRIGHT_TEXT: str = "Confidential Report"
+
+    # ── Audit WebSocket Streaming ─────────────────────────────────
+    AUDIT_WS_ENABLED: bool = True
+    AUDIT_WS_WAIT_TIMEOUT: int = 30
 
 
 settings = Settings()

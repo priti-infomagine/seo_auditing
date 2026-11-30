@@ -12,14 +12,16 @@ remaining rules and pages.
 from __future__ import annotations
 
 import asyncio
+import json
 from typing import Dict, Any, List, Optional
 import uuid
 from uuid import UUID
-
+import re
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.datetime_utils import utc_now
 from app.core.logger import logger
+from app.modules.audit.events import AuditEventBus, AuditEventType
 from app.modules.audit.repositories.parsed_page_fact_repository import ParsedPageFactRepository
 from app.modules.audit.repositories.rule_evaluation_repository import RuleEvaluationResultRepository
 from app.modules.audit.models.rule_evaluation_results import RuleEvaluationResult
@@ -33,6 +35,7 @@ from app.modules.rule_engine.models.rule_result import RuleResult, Severity
 from app.modules.scorer.services.scorer_service import ScorerService
 from app.modules.scorer.services.base_rule import BaseRule
 from app.modules.crawler.services.url_ignore_service import UrlIgnoreService
+from app.modules.crawler.services.link_graph_service import LinkGraphService
 from app.shared.exceptions import RuleEvaluationError
 
 
@@ -52,6 +55,15 @@ class RuleEvaluatorService:
         "javascript", "seo", "social", "media",
         "content", "headings", "links", "images",
         "schemas", "hreflang", "resources", "technical",
+        "site_links",
+        # New dual-pass keys
+        "head", "head_rendered",
+        "inline_css", "inline_css_rendered",
+        "inline_js", "inline_js_rendered",
+        "images_rendered", "resources_rendered",
+        "technical_rendered",
+        # EEAT key
+        "eeat",
     ]
 
     def __init__(
@@ -102,6 +114,11 @@ class RuleEvaluatorService:
                 f"RuleEvaluatorService.evaluate_crawl: audit_id={audit_id}, force={force}"
             )
 
+            # Initialize event bus
+            audit_id_str = str(audit_id)
+            event_bus = AuditEventBus()
+            event_bus.emit(AuditEventType.EVALUATE_STARTED, audit_id=audit_id_str)
+
             parsed_facts = await self.parsed_fact_repo.get_by_audit_id(audit_id)
 
             if not parsed_facts:
@@ -109,11 +126,27 @@ class RuleEvaluatorService:
                     f"RuleEvaluatorService.evaluate_crawl: no parsed facts for "
                     f"audit_id={audit_id}"
                 )
+                persisted_summary = await self.rule_eval_repo.get_summary(audit_id)
+                event_bus.emit(
+                    AuditEventType.EVALUATE_COMPLETE,
+                    audit_id=audit_id_str,
+                    data={
+                        "pages_evaluated": 0,
+                        "rules_run": 0,
+                        "total_results": 0,
+                        "persisted_results": persisted_summary.get("total", 0),
+                        "scorable_results": persisted_summary.get("scorable", 0),
+                        "evaluation_errors": persisted_summary.get("evaluation_errors", 0),
+                    },
+                )
                 return {
-                    "audit_id": str(audit_id),
+                    "audit_id": audit_id_str,
                     "pages_evaluated": 0,
                     "rules_run": 0,
                     "total_results": 0,
+                    "persisted_results": persisted_summary.get("total", 0),
+                    "scorable_results": persisted_summary.get("scorable", 0),
+                    "evaluation_errors": persisted_summary.get("evaluation_errors", 0),
                     "errors": [],
                     "evaluated_at": utc_now().isoformat(),
                 }
@@ -145,9 +178,14 @@ class RuleEvaluatorService:
             # --- Batch fetch everything needed for the evaluate stage (O(1) queries) ---
             # Replaces per-page rule-result / crawl-page / seo / network re-fetches (N+1).
             page_ids = [f.page_id for f in filtered_facts]
-            existing_ids = await self.rule_eval_repo.get_existing_page_ids(
-                audit_id, page_ids
+            existing_rule_categories = (
+                await self.rule_eval_repo.get_existing_rule_categories(
+                    audit_id, page_ids
+                )
             )
+            expected_rule_categories = {
+                rule.rule_id: rule.category for rule in self.rules
+            }
             crawl_pages = await self.crawl_page_repo.get_by_ids(page_ids)
             seo_map = await self.seo_repo.get_by_page_ids(page_ids)
             network_map = await self.network_repo.get_by_page_ids(page_ids)
@@ -158,6 +196,19 @@ class RuleEvaluatorService:
             page_links_map: dict = {}
             for pl in all_page_links:
                 page_links_map.setdefault(pl.page_id, []).append(pl)
+
+            # Build link graph for dead-end page detection (site-wide)
+            link_graph_service = LinkGraphService(self.db)
+            link_graph_stats = await link_graph_service.build_graph(audit_id)
+            dead_end_pages = set(link_graph_stats.dead_end_pages)
+            out_degree = link_graph_stats.out_degree
+
+            # Build page_id -> fact map for URL lookup in events
+            fact_by_page_id = {f.page_id: f for f in filtered_facts}
+
+            # Fetch site signals from Redis (for security checks)
+            from app.modules.audit.services.security.collector import get_site_signals
+            site_signals = await get_site_signals(audit_id_str)
 
             pages_evaluated = 0
             total_results = 0
@@ -172,7 +223,14 @@ class RuleEvaluatorService:
                 nonlocal pages_evaluated, total_results, rules_run
                 async with semaphore:
                     try:
-                        if not force and fact.page_id in existing_ids:
+                        persisted_categories = existing_rule_categories.get(
+                            fact.page_id, {}
+                        )
+                        evaluation_is_current = all(
+                            persisted_categories.get(rule_id) == category
+                            for rule_id, category in expected_rule_categories.items()
+                        )
+                        if not force and evaluation_is_current:
                             pages_evaluated += 1
                             return None, None
 
@@ -183,6 +241,9 @@ class RuleEvaluatorService:
                             seo_map.get(fact.page_id),
                             network_map.get(fact.page_id),
                             page_links_map.get(fact.page_id, []),
+                            dead_end_pages,
+                            out_degree,
+                            site_signals,
                         )
                         return page_results, fact.page_id
                     except Exception as exc:
@@ -232,22 +293,78 @@ class RuleEvaluatorService:
                 rules_run += len(self.rules)
                 pages_evaluated += 1
 
+                # Emit EVALUATE_PAGE_COMPLETE with batched rule results
+                rules_passed = sum(1 for r in page_results if r.passed)
+                rules_failed = sum(1 for r in page_results if not r.passed)
+                rules_total = len(page_results)
+                
+                # Get URL from fact map
+                fact = fact_by_page_id.get(page_id)
+                page_url = fact.url if fact else ""
+                
+                # Build rule summary for event
+                rule_summaries = [
+                    {
+                        "rule_id": r.rule_id,
+                        "rule_name": r.rule_name,
+                        "category": r.category,
+                        "severity": r.severity,
+                        "passed": r.passed,
+                        "score_impact": r.score_impact,
+                        "message": r.message,
+                    }
+                    for r in page_results
+                ]
+                
+                event_bus.emit(
+                    AuditEventType.EVALUATE_PAGE_COMPLETE,
+                    audit_id=audit_id_str,
+                    url=page_url,
+                    data={
+                        "page_id": str(page_id),
+                        "rules_passed": rules_passed,
+                        "rules_failed": rules_failed,
+                        "rules_total": rules_total,
+                        "rules": rule_summaries,
+                    },
+                )
+
             # Bulk upsert all results
             if all_results:
                 await self.rule_eval_repo.bulk_upsert(all_results)
 
+            persisted_summary = await self.rule_eval_repo.get_summary(audit_id)
             logger.info(
                 f"RuleEvaluatorService.evaluate_crawl: pages_evaluated={pages_evaluated}, "
                 f"rules_run={rules_run}, total_results={total_results}, "
+                f"persisted_results={persisted_summary.get('total', 0)}, "
+                f"scorable_results={persisted_summary.get('scorable', 0)}, "
                 f"pages_skipped={pages_skipped}, errors={len(errors)} for audit_id={audit_id}"
             )
 
+            # Emit EVALUATE_COMPLETE event
+            event_bus.emit(
+                AuditEventType.EVALUATE_COMPLETE,
+                audit_id=audit_id_str,
+                data={
+                    "pages_evaluated": pages_evaluated,
+                    "rules_run": rules_run,
+                    "total_results": total_results,
+                    "persisted_results": persisted_summary.get("total", 0),
+                    "scorable_results": persisted_summary.get("scorable", 0),
+                    "evaluation_errors": persisted_summary.get("evaluation_errors", 0),
+                },
+            )
+
             return {
-                "audit_id": str(audit_id),
+                "audit_id": audit_id_str,
                 "pages_evaluated": pages_evaluated,
                 "pages_skipped": pages_skipped,
                 "rules_run": rules_run,
                 "total_results": total_results,
+                "persisted_results": persisted_summary.get("total", 0),
+                "scorable_results": persisted_summary.get("scorable", 0),
+                "evaluation_errors": persisted_summary.get("evaluation_errors", 0),
                 "errors": errors,
                 "evaluated_at": utc_now().isoformat(),
             }
@@ -267,6 +384,9 @@ class RuleEvaluatorService:
         seo_data,
         network_data,
         page_links: list = None,
+        dead_end_pages: set = None,
+        out_degree: dict = None,
+        site_signals: dict = None,
     ) -> List[RuleEvaluationResult]:
         """
         Evaluate all rules for a single page.
@@ -286,6 +406,9 @@ class RuleEvaluatorService:
             seo_data: The PageSEOData row (batch-fetched) or None.
              network_data: The PageNetworkData row (batch-fetched) or None.
             page_links: The PageLink rows for this page (batch-fetched) or None.
+            dead_end_pages: Set of normalized URLs that are dead ends (no outbound links).
+            out_degree: Dict mapping normalized URL to count of outbound internal links.
+            site_signals: Site-level security signals from Redis.
 
         Returns:
             List of RuleEvaluationResult objects (one per rule, or synthetic
@@ -294,7 +417,7 @@ class RuleEvaluatorService:
         try:
             page_id = fact.page_id
             # Reconstruct data dict from the batch-fetched objects
-            data = await self._build_rule_data(fact, crawl_page, seo_data, network_data, page_links)
+            data = await self._build_rule_data(fact, crawl_page, seo_data, network_data, page_links, dead_end_pages, out_degree, site_signals)
 
             # Run all rules concurrently with per-rule timeout
             rule_results: List[RuleResult] = await self._run_rules_concurrently(data, page_id)
@@ -406,6 +529,9 @@ class RuleEvaluatorService:
         seo_data,
         network_data,
         page_links: list = None,
+        dead_end_pages: set = None,
+        out_degree: dict = None,
+        site_signals: dict = None,
     ) -> Dict[str, Any]:
         """
         Reconstruct the `data` dict that SEO rules expect.
@@ -432,26 +558,152 @@ class RuleEvaluatorService:
         | javascript  | page_network_data.performance (or empty)       |
         | seo         | page_seo_data (basic SEO facts)                |
         | media       | parsed_page_facts.parsed_data.images           |
+        | site_links  | link_graph_service (dead ends, out_degree)     |
         """
         # Start with safe empty defaults
         data: Dict[str, Any] = {key: {} for key in self.RULE_DATA_KEYS}
         page_id = fact.page_id if fact else None
 
+        # Add site_links for dead-end detection
+        data["site_links"] = {
+            "dead_end_pages": list(dead_end_pages) if dead_end_pages else [],
+            "out_degree": out_degree if out_degree else {},
+        }
+
+        # Add site signals for security checks - convert SiteSignals dataclass to dict
+        def _signals_to_dict(signals):
+            """Convert SiteSignals dataclass to dict for rule evaluation."""
+            if signals is None:
+                return {}
+            if hasattr(signals, '__dataclass_fields__'):
+                result = {}
+                for field_name in signals.__dataclass_fields__:
+                    value = getattr(signals, field_name)
+                    if hasattr(value, '__dataclass_fields__'):
+                        result[field_name] = _signals_to_dict(value)
+                    elif isinstance(value, list):
+                        result[field_name] = [_signals_to_dict(v) if hasattr(v, '__dataclass_fields__') else v for v in value]
+                    elif isinstance(value, dict):
+                        result[field_name] = {k: _signals_to_dict(v) for k, v in value.items()}
+                    else:
+                        result[field_name] = value
+                return result
+            return signals if isinstance(signals, dict) else {}
+        
+        data["site_security"] = _signals_to_dict(site_signals)
+
         try:
             # --- Parsed facts (already loaded) ---
             if fact:
                 parsed_data = fact.parsed_data or {}
-                # Map parsed data keys to rule data keys
-                data["content"] = parsed_data.get("content", {})
-                data["headings"] = self._build_headings_summary(parsed_data.get("headings", []))
-                data["links"] = self._build_links_summary(parsed_data.get("links", []), page_links)
-                data["images"] = self._build_images_summary(parsed_data.get("images", []))
-                data["schemas"] = parsed_data.get("schemas", [])
-                data["structured_data"] = self._build_structured_data(parsed_data.get("schemas", []))
-                data["hreflang"] = parsed_data.get("hreflang", [])
-                data["social"] = parsed_data.get("social", {}) or {}
-                data["resources"] = parsed_data.get("resources", [])
-                data["technical"] = parsed_data.get("technical", {}) or {}
+                
+                # Helper to safely parse JSON strings from JSONB columns
+                def _parse_jsonb(val, default):
+                    if isinstance(val, str):
+                        try:
+                            return json.loads(val)
+                        except json.JSONDecodeError:
+                            return default
+                    return val if val is not None else default
+                
+                # Add raw HTML for security checks (mixed content, forms, etc.)
+                # raw_html is stored as a plain string in JSONB, not as a JSON string
+                raw_html_val = parsed_data.get("raw_html")
+                data["html"] = raw_html_val if isinstance(raw_html_val, str) else ""
+                # Map parsed data keys to rule data keys - parse all JSONB fields
+                data["content"] = _parse_jsonb(parsed_data.get("content"), {})
+                data["headings"] = self._build_headings_summary(_parse_jsonb(parsed_data.get("headings"), []))
+                data["links"] = self._build_links_summary(_parse_jsonb(parsed_data.get("links"), []), page_links)
+                # Merge raw + rendered images, preferring rendered for SPA pages
+                raw_images = _parse_jsonb(parsed_data.get("images"), [])
+                rendered_images = _parse_jsonb(parsed_data.get("images_rendered"), [])
+                # For SPA pages, raw HTML has zero images but rendered has the actual ones.
+                # Prefer rendered images when raw is empty.
+                if not raw_images and rendered_images:
+                    images_for_rules = rendered_images
+                else:
+                    images_for_rules = raw_images or rendered_images
+                # Keep analysis dict for image/accessibility rules (backward compat)
+                data["images"] = self._build_images_summary(images_for_rules)
+                # Add raw list for performance rules (perf_011, perf_019, perf_024)
+                data["images_raw"] = images_for_rules
+                # Also keep rendered images for dual-pass
+                data["images_rendered"] = _parse_jsonb(parsed_data.get("images_rendered"), [])
+                # Merge raw + rendered schemas, preferring rendered for SPA pages
+                raw_schemas = _parse_jsonb(parsed_data.get("schemas"), [])
+                rendered_schemas = _parse_jsonb(parsed_data.get("schemas_rendered"), [])
+                if not raw_schemas and rendered_schemas:
+                    schemas_for_rules = rendered_schemas
+                else:
+                    schemas_for_rules = raw_schemas or rendered_schemas
+                data["schemas"] = schemas_for_rules
+                data["structured_data"] = self._build_structured_data(schemas_for_rules)
+                data["hreflang"] = _parse_jsonb(parsed_data.get("hreflang"), [])
+                data["social"] = _parse_jsonb(parsed_data.get("social"), {}) or {}
+                data["resources"] = _parse_jsonb(parsed_data.get("resources"), [])
+                data["technical"] = _parse_jsonb(parsed_data.get("technical"), {}) or {}
+                # Dual-pass fields - safely parse JSON strings from JSONB
+                data["head"] = _parse_jsonb(parsed_data.get("head"), {})
+                data["head_rendered"] = _parse_jsonb(parsed_data.get("head_rendered"), {})
+                
+                # Build comprehensive head object from metadata for HTML validation rules
+                # The parser stores head elements in metadata and document, not in head field
+                metadata = parsed_data.get("metadata", {}) or {}
+                document = parsed_data.get("document", {}) or {}
+                meta_tags = metadata.get("meta_tags", []) or []
+                
+                # Build title list
+                title_list = []
+                if metadata.get("title"):
+                    title_list.append(metadata.get("title"))
+                
+                # Build meta list
+                meta_list = []
+                for mt in meta_tags:
+                    if isinstance(mt, dict):
+                        meta_list.append({
+                            "name": mt.get("name", ""),
+                            "property": mt.get("property", ""),
+                            "content": mt.get("content", ""),
+                            "http_equiv": mt.get("http_equiv", ""),
+                            "charset": mt.get("charset", ""),
+                        })
+                
+                # Build link list
+                link_list = []
+                if metadata.get("canonical"):
+                    link_list.append({"rel": "canonical", "href": metadata.get("canonical")})
+                # Add other links from metadata if available
+                for lt in metadata.get("links", []) or []:
+                    if isinstance(lt, dict):
+                        link_list.append(lt)
+                
+                # Build comprehensive head object
+                built_head = {
+                    "title": title_list,
+                    "meta": meta_list,
+                    "link": link_list,
+                    "viewport": metadata.get("viewport", ""),
+                    "charset": metadata.get("charset", "") or document.get("charset", ""),
+                    "language": metadata.get("language", "") or document.get("language", ""),
+                }
+                
+                # Merge with existing head data (from parser's head field for resource hints)
+                existing_head = data["head"] if isinstance(data["head"], dict) else {}
+                data["head"] = {**existing_head, **built_head}
+                
+                # Also build head_rendered similarly if not already populated
+                if not data["head_rendered"]:
+                    data["head_rendered"] = built_head.copy()
+                data["images_rendered"] = _parse_jsonb(parsed_data.get("images_rendered"), [])
+                data["resources_rendered"] = _parse_jsonb(parsed_data.get("resources_rendered"), [])
+                data["technical_rendered"] = _parse_jsonb(parsed_data.get("technical_rendered"), {}) or {}
+                data["inline_css"] = _parse_jsonb(parsed_data.get("inline_css"), [])
+                data["inline_css_rendered"] = _parse_jsonb(parsed_data.get("inline_css_rendered"), [])
+                data["inline_js"] = _parse_jsonb(parsed_data.get("inline_js"), [])
+                data["inline_js_rendered"] = _parse_jsonb(parsed_data.get("inline_js_rendered"), [])
+                # EEAT fields
+                data["eeat"] = _parse_jsonb(parsed_data.get("eeat"), {})
                 # Flatten page_facts for quick access
                 data["_page_facts"] = fact.page_facts or {}
         except Exception as exc:
@@ -471,6 +723,8 @@ class RuleEvaluatorService:
                     "status_code": page.status_code or 0,
                     "url": page.url or "",
                 }
+                # Add top-level final_url string for rules that expect it (e.g., MixedContentRule)
+                data["final_url"] = page.final_url or page.url or ""
         except Exception as exc:
             logger.debug(f"Could not load crawl page for page_id={page_id}: {exc}")
 
@@ -529,6 +783,49 @@ class RuleEvaluatorService:
         data.setdefault("media", data.get("images", {}))
         data.setdefault("seo", data.get("basic", {}))
         data.setdefault("javascript", {})
+        
+        # Add security_headers for rules that expect it (SecurityHeadersRule, etc.)
+        # Use http.headers as the source
+        if network_data and network_data.headers:
+            data.setdefault("security_headers", network_data.headers)
+        else:
+            data.setdefault("security_headers", {})
+        
+        # Add robots and sitemap keys (checked separately but rules expect them)
+        data.setdefault("robots", {})
+        data.setdefault("sitemap", {})
+
+        # Extract accessibility data from parsed_data and seo_data for a11y rules
+        if fact:
+            parsed_data = fact.parsed_data or {}
+            # Accessibility data from parser (new fields)
+            data["forms"] = _parse_jsonb(parsed_data.get("forms"), [])
+            data["buttons"] = _parse_jsonb(parsed_data.get("buttons"), [])
+            data["skip_links"] = _parse_jsonb(parsed_data.get("skip_links"), [])
+            data["landmarks"] = _parse_jsonb(parsed_data.get("landmarks"), [])
+            data["aria_attributes"] = _parse_jsonb(parsed_data.get("aria_attributes"), {})
+            data["viewport_zoom_allows"] = parsed_data.get("technical", {}).get("viewport_zoom_allows", True)
+            # Also get iframes from technical
+            data["iframes"] = _parse_jsonb(parsed_data.get("technical", {}).get("iframes"), [])
+
+        # Also extract from seo_data.accessibility if available
+        if seo_data and seo_data.accessibility:
+            a11y = seo_data.accessibility
+            if isinstance(a11y, dict):
+                if "forms" in a11y:
+                    data["forms"] = a11y["forms"]
+                if "buttons" in a11y:
+                    data["buttons"] = a11y["buttons"]
+                if "iframes" in a11y:
+                    data["iframes"] = a11y["iframes"]
+                if "skip_links" in a11y:
+                    data["skip_links"] = a11y["skip_links"]
+                if "landmarks" in a11y:
+                    data["landmarks"] = a11y["landmarks"]
+                if "viewport_zoom_allows" in a11y:
+                    data["viewport_zoom_allows"] = a11y["viewport_zoom_allows"]
+                if "aria_attributes" in a11y:
+                    data["aria_attributes"] = a11y["aria_attributes"]
 
         return data
 
@@ -546,6 +843,8 @@ class RuleEvaluatorService:
         external_links = []
         broken_internal = []
         broken_external = []
+        rendered_total = 0
+        fragment_count = 0
 
         status_by_url: dict = {}
         broken_link_data_available = page_links is not None
@@ -557,7 +856,7 @@ class RuleEvaluatorService:
         for link in links:
             if not isinstance(link, dict):
                 continue
-            match_key = link.get("absolute_url") or link.get("href", "")
+            match_key = link.get("absolute_url") or link.get("url") or link.get("href", "")
             status = status_by_url.get(match_key)
             if status is not None:
                 link["target_status_code"] = status
@@ -577,8 +876,16 @@ class RuleEvaluatorService:
                     broken_internal.append(link)
             if link.get("nofollow") or link.get("is_nofollow"):
                 nofollow_count += 1
+
+            # Track rendered links and fragment links
+            if link.get("source") == "rendered":
+                rendered_total += 1
+            if link.get("url", "").startswith("#") or link.get("href", "").startswith("#"):
+                fragment_count += 1
+
         return {
             "total_links": len(links),
+            "total_count": len(links),  # Legacy alias for rules
             "internal_count": internal_count,
             "external_count": external_count,
             "nofollow_count": nofollow_count,
@@ -587,22 +894,29 @@ class RuleEvaluatorService:
             "broken_internal": broken_internal,
             "broken_external": broken_external,
             "broken_link_data_available": broken_link_data_available,
+            # New fields for new rules
+            "rendered_total_links": rendered_total,
+            "fragment_link_count": fragment_count,
+            "has_rendered_links": rendered_total > 0,
         }
 
     def _build_images_summary(self, images: list) -> dict:
-        """Transform raw parsed images list into the dict structure that SEO rules expect."""
-        total_count = len(images)
-        without_alt = 0
-        lazy_loading = False
+        """Transform raw parsed images list into the dict structure that SEO rules expect.
+        
+        Returns BOTH legacy keys (for existing 159+ rules) AND new analyzer keys
+        (for new rules) to maintain full backward compatibility.
+        """
+        from app.modules.parser.analyzers.image_analyzer import analyze_images
+        
+        # Get comprehensive analysis from the new analyzer
+        analysis = analyze_images(images)
+        
+        # Build sample for backward compatibility (used by existing rules)
         sample = []
         for img in images:
             if not isinstance(img, dict):
                 continue
             alt = img.get('alt', '')
-            if not alt or not alt.strip():
-                without_alt += 1
-            if img.get('loading', '').strip().lower() == 'lazy':
-                lazy_loading = True
             if len(sample) < 20:
                 sample.append({
                     'src': img.get('url', img.get('src', '')),
@@ -613,15 +927,27 @@ class RuleEvaluatorService:
                     'loading': img.get('loading', ''),
                     'srcset': img.get('srcset', ''),
                     'sizes': img.get('sizes', ''),
-                    'file_size': 0,
+                    'file_size': img.get('file_size_bytes', 0),
                 })
+        
+        # Legacy keys that ALL existing rules expect (from ScorerService._prepare_rule_data)
+        total_images = analysis.get("total_images", 0)
+        without_alt = analysis.get("without_alt", 0)
+        with_alt = analysis.get("with_alt", 0)
+        has_lazy_loading = analysis.get("has_lazy_loading", False)
+        
+        # Merge: legacy keys FIRST (rules expect these), then all analyzer keys
         return {
-            'total_count': total_count,
-            'without_alt': without_alt,
-            'with_alt': total_count - without_alt,
-            'lazy_loading': lazy_loading,
-            'sample': sample,
-            'has_alt_text': without_alt == 0,
+            # === LEGACY KEYS (required by 159+ existing rules) ===
+            "total_count": total_images,
+            "without_alt": without_alt,
+            "with_alt": with_alt,
+            "lazy_loading": has_lazy_loading,
+            "sample": sample,
+            "has_alt_text": without_alt == 0,
+            
+            # === NEW ANALYZER KEYS (for new rules) ===
+            **analysis,
         }
 
 

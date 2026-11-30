@@ -10,8 +10,14 @@ from uuid import UUID
 from sqlalchemy import select, delete, func, cast, Integer
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi.encoders import jsonable_encoder
 
 from app.modules.audit.models.rule_evaluation_results import RuleEvaluationResult
+
+
+def _json_safe_value(value: Any) -> Any:
+    """Convert values nested in JSONB payloads to JSON-compatible primitives."""
+    return jsonable_encoder(value)
 
 
 class RuleEvaluationResultRepository:
@@ -34,13 +40,15 @@ class RuleEvaluationResultRepository:
             existing.score_impact = result.score_impact
             existing.message = result.message
             existing.recommendation = result.recommendation
-            existing.rule_data = result.rule_data
-            existing.tags = result.tags
+            existing.rule_data = _json_safe_value(result.rule_data)
+            existing.tags = _json_safe_value(result.tags)
             existing.evaluated_at = result.evaluated_at
             self.db.add(existing)
             await self.db.flush()
             await self.db.refresh(existing)
             return existing
+        result.rule_data = _json_safe_value(result.rule_data)
+        result.tags = _json_safe_value(result.tags)
         self.db.add(result)
         await self.db.flush()
         await self.db.refresh(result)
@@ -79,6 +87,27 @@ class RuleEvaluationResultRepository:
             )
         )
         return {row[0] for row in rows.all()}
+
+    async def get_existing_rule_categories(
+        self, audit_id: UUID, page_ids: List[UUID]
+    ) -> Dict[UUID, Dict[str, str]]:
+        """Return persisted rule categories indexed by page and rule ID."""
+        if not page_ids:
+            return {}
+        rows = await self.db.execute(
+            select(
+                RuleEvaluationResult.page_id,
+                RuleEvaluationResult.rule_id,
+                RuleEvaluationResult.category,
+            ).where(
+                RuleEvaluationResult.audit_id == audit_id,
+                RuleEvaluationResult.page_id.in_(page_ids),
+            )
+        )
+        categories: Dict[UUID, Dict[str, str]] = {}
+        for page_id, rule_id, category in rows.all():
+            categories.setdefault(page_id, {})[rule_id] = category
+        return categories
 
     async def bulk_upsert(self, results: List[RuleEvaluationResult]) -> int:
         """
@@ -119,8 +148,8 @@ class RuleEvaluationResultRepository:
                     "score_impact": r.score_impact,
                     "message": r.message,
                     "recommendation": r.recommendation,
-                    "rule_data": r.rule_data,
-                    "tags": r.tags,
+                    "rule_data": _json_safe_value(r.rule_data),
+                    "tags": _json_safe_value(r.tags),
                     "evaluated_at": r.evaluated_at,
                 })
 
@@ -265,6 +294,31 @@ class RuleEvaluationResultRepository:
         )).scalars().all()
         return list(rows), int(total or 0)
 
+    async def get_rule_pages_by_status(
+        self,
+        audit_id: UUID,
+        rule_id: str,
+        *,
+        passed: bool,
+        limit: int = 20,
+        offset: int = 0,
+    ) -> Tuple[List[RuleEvaluationResult], int]:
+        """Paginated pass/fail page results for a rule's evidence view."""
+        base = select(RuleEvaluationResult).where(
+            RuleEvaluationResult.audit_id == audit_id,
+            RuleEvaluationResult.rule_id == rule_id,
+            RuleEvaluationResult.passed == passed,
+        )
+        total = (await self.db.execute(
+            select(func.count()).select_from(base.subquery())
+        )).scalar_one()
+        rows = (await self.db.execute(
+            base.order_by(RuleEvaluationResult.evaluated_at)
+            .offset(offset)
+            .limit(limit)
+        )).scalars().all()
+        return list(rows), int(total or 0)
+
     async def get_first_samples_for_rule(
         self,
         audit_id: UUID,
@@ -323,6 +377,12 @@ class RuleEvaluationResultRepository:
                         Integer,
                     )
                 ).label("errors"),
+                func.sum(
+                    cast(RuleEvaluationResult.severity != "error", Integer)
+                ).label("scorable"),
+                func.sum(
+                    cast(RuleEvaluationResult.severity == "error", Integer)
+                ).label("evaluation_errors"),
             ).where(RuleEvaluationResult.audit_id == audit_id)
         )
         row = result.mappings().first()
@@ -335,6 +395,8 @@ class RuleEvaluationResultRepository:
             "critical": row["critical"] or 0,
             "warnings": row["warnings"] or 0,
             "errors": row["errors"] or 0,
+            "scorable": row["scorable"] or 0,
+            "evaluation_errors": row["evaluation_errors"] or 0,
         }
 
     async def delete_by_audit_id(self, audit_id: UUID) -> int:

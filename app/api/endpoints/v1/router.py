@@ -43,6 +43,11 @@ from app.modules.separate_checks.serp_rank_check.router import (
 from app.modules.category_check.core_seo.router import (
     router as core_seo_router,
 )
+from app.modules.category_check.content.router import (
+    router as content_router,
+)
+from app.api.endpoints.v1.contact.router import router as contact_router
+from app.api.endpoints.v1.subscribe.router import router as subscribe_router
 
 router = APIRouter()
 
@@ -69,5 +74,8 @@ router.include_router(redirect_check_router, prefix="/redirect-check", tags=["Re
 router.include_router(schema_generation_router, prefix="/schema", tags=["Schema Generation"])
 router.include_router(serp_rank_check_router, prefix="/serp", tags=["SERP Rank Check"])
 router.include_router(core_seo_router, prefix="/category-check", tags=["Core SEO"])
+router.include_router(content_router, prefix="/category-check", tags=["Content"])
+router.include_router(contact_router, prefix="/contact", tags=["Contact"])
+router.include_router(subscribe_router, prefix="/subscribe", tags=["Subscribe"])
 
 __all__ = ["router"]

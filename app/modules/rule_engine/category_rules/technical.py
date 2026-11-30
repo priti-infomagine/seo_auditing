@@ -71,10 +71,10 @@ class MobileViewportRule(BaseRule):
     """Check mobile viewport meta tag."""
     rule_id = "technical_002"
     name = "Mobile Viewport"
-    category = "technical"
+    category = "mobile"
     description = "Page should have viewport meta tag for mobile devices"
     weight = 1.3
-    tags = ["critical", "technical", "mobile"]
+    tags = ["critical", "mobile"]
     
     async def evaluate(self, data: Dict[str, Any]) -> List[RuleResult]:
         basic = data.get("basic", {})
@@ -507,16 +507,18 @@ class SitemapRule(BaseRule):
     
     async def evaluate(self, data: Dict[str, Any]) -> List[RuleResult]:
         sitemap = data.get("sitemap", {})
-        
+
+        # Sitemap is checked separately via /api/v1/sitemap/check.
+        # When no sitemap data is available in the rule engine, pass with INFO
+        # rather than failing — the separate check provides the authoritative verdict.
         if not sitemap:
             return [self._create_result(
-                passed=False,
-                message="No sitemap data available",
+                passed=True,
+                message="Sitemap checked separately (see Sitemap Check results)",
                 severity=Severity.INFO,
-                score_impact=-2,
-                recommendation="Create and submit XML sitemap to search engines",
+                score_impact=0,
             )]
-        
+
         sitemap_urls = sitemap.get("urls", [])
         url_count = len(sitemap_urls) if sitemap_urls else 0
         valid_urls = sitemap.get("valid_urls", 0)
@@ -646,10 +648,10 @@ class MobileRule(BaseRule):
     """Check mobile friendliness."""
     rule_id = "mobile_001"
     name = "Mobile Friendliness"
-    category = "technical"
+    category = "mobile"
     description = "Page should be mobile-friendly"
     weight = 1.0
-    tags = ["warning", "technical", "mobile"]
+    tags = ["warning", "mobile"]
 
     async def evaluate(self, data: Dict[str, Any]) -> List[RuleResult]:
         basic = data.get("basic", {})

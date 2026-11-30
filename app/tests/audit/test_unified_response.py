@@ -81,7 +81,8 @@ def test_summary_health_thresholds(builder):
 async def test_issues_enriched_shape(builder):
     issues = await builder._build_issues(_issues())
     expected_keys = {"rule_id", "category", "severity", "title", "why", "what",
-                     "recommendation", "evidence", "affected_pages", "occurrences"}
+                     "recommendation", "evidence", "evidence_v1",
+                     "affected_pages", "occurrences"}
     for i in issues:
         assert set(i.keys()).issubset(expected_keys)
         assert {"rule_id", "category", "severity", "title", "affected_pages", "occurrences"}.issubset(set(i.keys()))
@@ -98,6 +99,25 @@ def test_categories_pass_rate_invariant(builder):
         assert c["checks_total"] == c["checks_passed"] + c["checks_failed"]
         assert c["status"] in ("excellent", "good", "needs_improvement", "poor", "critical", "not_available")
         assert "issues" not in c
+
+
+def test_mobile_rules_are_grouped_in_mobile_category(builder):
+    mobile = builder._build_categories(
+        [],
+        {"mobile": {"technical_002", "mobile_001"}},
+        {
+            "page-1": {
+                "technical_002": True,
+                "mobile_001": False,
+            }
+        },
+        1,
+    )
+
+    mobile_category = next(category for category in mobile if category["id"] == "mobile")
+    assert mobile_category["checks_total"] == 2
+    assert mobile_category["checks_passed"] == 1
+    assert mobile_category["checks_failed"] == 1
 
 
 def test_build_audit_block_takes_correct_number_of_args(builder):

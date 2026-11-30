@@ -28,6 +28,7 @@ from app.modules.crawler.repositories.crawl_job_repository import CrawlJobReposi
 from app.modules.crawler.services.crawl_scheduler import CrawlScheduler
 from app.modules.crawler.services.crawl_persistence_service import CrawlPersistenceService
 from app.modules.crawler.services.crawl_pipeline_events import CrawlPipelineBus, CrawlPipelineEvent
+from app.modules.audit.events import AuditEventBus, AuditEventType
 from app.modules.crawler.services.link_analysis_service import LinkAnalysisService, LinkAnalysisResult
 from app.modules.crawler.services.page_crawl_service import PageCrawlService, PageCrawlResult
 from app.modules.crawler.services.page_extraction_service import PageExtractionService, PageFacts
@@ -57,7 +58,7 @@ class CrawlOrchestrator:
         self.technical_analysis_service = TechnicalAnalysisService
         self.redirect_service_factory = lambda page_id: RedirectService(db, page_id)
         self.config: Optional[CrawlConfig] = None
-        self.event_bus = CrawlPipelineBus()
+        self.event_bus = AuditEventBus()
         self._scheduler: Optional[CrawlScheduler] = None
         self._progress_callback: Optional[callable] = None
         self._ignore_service: Optional[UrlIgnoreService] = None
@@ -104,12 +105,15 @@ class CrawlOrchestrator:
         start_domain = get_domain(start_url)
         site_result = None
 
-        await self.event_bus.emit(
-            CrawlPipelineEvent.SCHEDULER_START,
+        await self.event_bus.emit_async(
+            AuditEventType.CRAWL_STARTED,
             audit_id=str(self.crawl_job_id),
-            start_url=start_url,
-            max_depth=self.config.max_depth,
-            max_pages=self.config.max_pages,
+            url=start_url,
+            data={
+                "start_url": start_url,
+                "max_depth": self.config.max_depth,
+                "max_pages": self.config.max_pages,
+            },
         )
 
         if respect_robots:
@@ -277,12 +281,14 @@ class CrawlOrchestrator:
         duration_ms = int((time.time() - start_time) * 1000)
         await self._mark_completed(duration_ms)
 
-        await self.event_bus.emit(
-            CrawlPipelineEvent.SCHEDULER_COMPLETE,
+        await self.event_bus.emit_async(
+            AuditEventType.CRAWL_COMPLETE,
             audit_id=str(self.crawl_job_id),
-            pages_crawled=pages_crawled_count,
-            pages_discovered=pages_discovered_count,
-            duration_ms=duration_ms,
+            data={
+                "pages_crawled": pages_crawled_count,
+                "pages_discovered": pages_discovered_count,
+                "duration_ms": duration_ms,
+            },
         )
 
         pages_failed_count = getattr(scheduler, "pages_failed_count", 0)
@@ -335,11 +341,14 @@ class CrawlOrchestrator:
         )
 
     async def _crawl_page(self, item: DiscoveredURL, http_sem: asyncio.Semaphore, browser_sem: asyncio.Semaphore) -> None:
-        await self.event_bus.emit(
-            CrawlPipelineEvent.PAGE_START,
+        await self.event_bus.emit_async(
+            AuditEventType.CRAWL_PAGE_STARTED,
+            audit_id=str(self.crawl_job_id),
             url=item.normalized_url,
-            depth=item.depth,
-            parent_page_id=str(item.parent_page_id) if item.parent_page_id else None,
+            data={
+                "depth": item.depth,
+                "parent_page_id": str(item.parent_page_id) if item.parent_page_id else None,
+            },
         )
 
         async with http_sem:
@@ -350,11 +359,14 @@ class CrawlOrchestrator:
                 user_agent=self.config.user_agent if self.config else None,
             )
 
-        await self.event_bus.emit(
-            CrawlPipelineEvent.PAGE_FETCHED,
+        await self.event_bus.emit_async(
+            AuditEventType.CRAWL_PAGE_FETCHED,
+            audit_id=str(self.crawl_job_id),
             url=item.normalized_url,
-            success=crawl_result.success,
-            error=crawl_result.error,
+            data={
+                "success": crawl_result.success,
+                "error": crawl_result.error,
+            },
         )
 
         if crawl_result.error:
@@ -371,10 +383,11 @@ class CrawlOrchestrator:
                     error_message=crawl_result.error,
                 )
                 await worker_db.commit()
-            await self.event_bus.emit(
-                CrawlPipelineEvent.PAGE_ERROR,
+            await self.event_bus.emit_async(
+                AuditEventType.CRAWL_PAGE_FAILED,
+                audit_id=str(self.crawl_job_id),
                 url=item.normalized_url,
-                error=crawl_result.error,
+                data={"error": crawl_result.error},
             )
             logger.warning("Page crawl failed: %s — error=%s", item.normalized_url, crawl_result.error)
             return False
@@ -429,6 +442,9 @@ class CrawlOrchestrator:
                 {"url": r.url, "status_code": r.status_code}
                 for r in fetch_result.redirect_chain
             ],
+            raw_html=document.raw_html,
+            rendered_links=crawl_result.rendered_links,
+            http_version=fetch_result.http_version or "",
         )
 
         if parsed.content and parsed.content.text:
@@ -500,6 +516,7 @@ class CrawlOrchestrator:
                     content_type=technical_result.content_type,
                     content_length=technical_result.content_length,
                     response_time_ms=technical_result.response_time_ms,
+                    http_version=technical_result.http_version,
                     headers=technical_result.headers,
                     redirects=technical_result.redirects,
                     security=technical_result.security,
@@ -566,7 +583,91 @@ class CrawlOrchestrator:
                         "robots_meta": page_facts.metadata.robots_meta,
                         "canonical": page_facts.metadata.canonical,
                     },
-                    accessibility=technical_result.accessibility,
+                    accessibility={
+                        "forms": [
+                            {
+                                "action": f.action,
+                                "method": f.method,
+                                "id": f.id,
+                                "name": f.name,
+                                "fields": [
+                                    {
+                                        "tag": field.tag,
+                                        "type": field.type,
+                                        "name": field.name,
+                                        "id": field.id,
+                                        "label_text": field.label_text,
+                                        "has_label_for": field.has_label_for,
+                                        "has_wrapping_label": field.has_wrapping_label,
+                                        "aria_label": field.aria_label,
+                                        "aria_labelledby": field.aria_labelledby,
+                                        "aria_describedby": field.aria_describedby,
+                                        "required": field.required,
+                                        "disabled": field.disabled,
+                                        "readonly": field.readonly,
+                                        "placeholder": field.placeholder,
+                                        "title": field.title,
+                                        "accessible_name": field.accessible_name,
+                                        "accessible_name_source": field.accessible_name_source,
+                                    }
+                                    for field in f.fields
+                                ],
+                                "fieldsets": f.fieldsets,
+                            }
+                            for f in page_facts.content.forms_detailed
+                        ],
+                        "buttons": [
+                            {
+                                "tag": btn.tag,
+                                "type": btn.type,
+                                "id": btn.id,
+                                "name": btn.name,
+                                "text_content": btn.text_content,
+                                "value": btn.value,
+                                "aria_label": btn.aria_label,
+                                "aria_labelledby": btn.aria_labelledby,
+                                "title": btn.title,
+                                "accessible_name": btn.accessible_name,
+                                "accessible_name_source": btn.accessible_name_source,
+                                "has_accessible_name": btn.has_accessible_name,
+                            }
+                            for btn in page_facts.content.buttons_detailed
+                        ],
+                        "iframes": [
+                            {
+                                "src": iframe.src,
+                                "title": iframe.title,
+                                "name": iframe.name,
+                                "id": iframe.id,
+                                "sandbox": iframe.sandbox,
+                                "allow": iframe.allow,
+                                "has_title": iframe.has_title,
+                            }
+                            for iframe in page_facts.technical.iframes
+                        ],
+                        "skip_links": [
+                            {
+                                "href": sl.href,
+                                "text": sl.text,
+                                "is_first_focusable": sl.is_first_focusable,
+                                "position": sl.position,
+                            }
+                            for sl in page_facts.content.skip_links
+                        ],
+                        "landmarks": [
+                            {
+                                "type": lm.type,
+                                "element": lm.element,
+                                "role": lm.role,
+                                "aria_label": lm.aria_label,
+                                "aria_labelledby": lm.aria_labelledby,
+                                "has_accessible_name": lm.has_accessible_name,
+                            }
+                            for lm in page_facts.content.landmarks
+                        ],
+                        "viewport_zoom_allows": page_facts.technical.viewport_zoom_allows,
+                        "aria_attributes": page_facts.content.aria_attributes,
+                    },
                     page_metadata=page_metadata,
                 )
             )
@@ -581,10 +682,11 @@ class CrawlOrchestrator:
             if document.is_html:
                 self._enqueue_links(link_result.links, page.id, effective_url, item.depth)
 
-            await self.event_bus.emit(
-                CrawlPipelineEvent.PAGE_PERSISTED,
+            await self.event_bus.emit_async(
+                AuditEventType.CRAWL_PAGE_PERSISTED,
+                audit_id=str(self.crawl_job_id),
                 url=item.normalized_url,
-                page_id=str(page.id),
+                data={"page_id": str(page.id)},
             )
 
             # Flush buffered data into the session, then update progress

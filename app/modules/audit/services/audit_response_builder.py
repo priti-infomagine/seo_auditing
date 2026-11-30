@@ -45,6 +45,10 @@ from app.modules.crawler.repositories.crawl_page_repository import CrawlPageRepo
 from app.modules.crawler.repositories.page_seo_data_repository import (
     PageSEODataRepository,
 )
+from app.modules.crawler.repositories.page_network_data_repository import (
+    PageNetworkDataRepository,
+)
+from app.modules.rule_engine.services.evidence_extractor import RuleEvidenceExtractor
 from app.modules.separate_checks.robots_check.repository import (
     RobotCheckRepository,
 )
@@ -82,6 +86,7 @@ class AuditResponseBuilder:
         self.parsed_fact_repo = ParsedPageFactRepository(db)
         self.rule_eval_repo = RuleEvaluationResultRepository(db)
         self.seo_repo = PageSEODataRepository(db)
+        self.network_repo = PageNetworkDataRepository(db)
         self.robots_repo = RobotCheckRepository(db)
         self.calculator = ScoreCalculator()
         self.converter = RuleResultToSEOIssueConverter()
@@ -139,6 +144,11 @@ class AuditResponseBuilder:
 
         # --- Parsed facts (per-page content/image/schema/link signals) ---
         parsed_facts = await self.parsed_fact_repo.get_by_audit_id(audit_id)
+        parsed_by_page_id = {fact.page_id: fact for fact in parsed_facts}
+        crawl_page_by_id = {page.id: page for page in crawl_pages}
+        page_ids = [page.id for page in crawl_pages]
+        seo_map = await self.seo_repo.get_by_page_ids(page_ids)
+        network_map = await self.network_repo.get_by_page_ids(page_ids)
 
         # --- Rule evaluation results ---
         eval_rows = await self.rule_eval_repo.get_by_audit_id(audit_id)
@@ -252,6 +262,22 @@ class AuditResponseBuilder:
         }
 
         total_pages_analyzed = len(canonical_groups)
+        evidence_context_by_canonical: Dict[str, Dict[str, Any]] = {}
+        for canonical_key, grouped_page_ids in canonical_groups.items():
+            page_id = grouped_page_ids[0]
+            parsed_fact = parsed_by_page_id.get(page_id)
+            evidence_context_by_canonical[canonical_key] = (
+                RuleEvidenceExtractor.build_page_context(
+                    seo_data=seo_map.get(page_id),
+                    network_data=network_map.get(page_id),
+                    parsed_data=(
+                        parsed_fact.parsed_data
+                        if parsed_fact and isinstance(parsed_fact.parsed_data, dict)
+                        else {}
+                    ),
+                    crawl_page=crawl_page_by_id.get(page_id),
+                )
+            )
 
         # --- Shared check-result cache (Section 2) ----------------------------
         # ONE canonical verdict per (canonical page, check_key). check_key is the
@@ -313,6 +339,7 @@ class AuditResponseBuilder:
                 issue = self.converter.from_rule_result(
                      rr, page_url=p["url"],
                      page_id=p["page_id"], audit_id=str(audit_id),
+                     page_context=evidence_context_by_canonical.get(p["page_id"]),
                  )
                 if issue is not None:
                     all_seo_issues.append(issue)
@@ -340,11 +367,6 @@ class AuditResponseBuilder:
             status_code_counts, crawl_redirects, broken_pages, crawl_errors,
             robots_check,
         )
-        # Batch-fetch SEO data for all crawl pages once (O(1)) instead of
-        # per-page get_by_page_id inside _build_indexation (N+1 fix).
-        seo_map = await self.seo_repo.get_by_page_ids(
-            [p.id for p in crawl_pages]
-        )
         indexation = await self._build_indexation(
             crawl_pages, canonical_parsed_facts, seo_map, robots_check
         )
@@ -357,7 +379,10 @@ class AuditResponseBuilder:
         errors = all_errors
         metadata = self._build_metadata(
             total_issues=len([i for i in all_seo_issues if i.status == "failed"]),
-            total_rules_evaluated=len(self.rules),
+            total_rules_evaluated=len({
+                row.rule_id for row in eval_rows
+                if row.severity != Severity.ERROR.value
+            }),
         )
         audit = self._build_audit_block(
             crawl_job, audit_id,
@@ -372,8 +397,12 @@ class AuditResponseBuilder:
             "categories": categories,
             "issues": issues,
         }
+        # Ensure required fields are always present (even if empty)
+        # so the UnifiedAuditResponse schema validation passes.
+        if "issues" not in raw_response or raw_response["issues"] is None:
+            raw_response["issues"] = []
         return self._strip_empty(raw_response) or {}
-
+    
     def _strip_empty(self, data: Any) -> Any:
         """Recursively remove empty data: None, empty lists, and unavailable structs."""
         if isinstance(data, dict):
@@ -384,15 +413,84 @@ class AuditResponseBuilder:
             cleaned = {}
             for k, v in data.items():
                 val = self._strip_empty(v)
-                if val is not None and val != []:
+                # Keep: non-None, non-empty-list, non-empty-dict, and dicts with any keys (even if all values are falsy like 0)
+                if val is not None and val != [] and val != {}:
+                    cleaned[k] = val
+                elif isinstance(val, dict) and val:
+                    # Keep dicts that have keys (even if all values are falsy like 0)
                     cleaned[k] = val
             return cleaned if cleaned else None
         elif isinstance(data, list):
             cleaned_list = [self._strip_empty(item) for item in data]
             cleaned_list = [item for item in cleaned_list if item is not None and item != []]
-            return cleaned_list if cleaned_list else None
+            return cleaned_list if cleaned_list else []
         else:
             return data
+    
+    # def _strip_empty(self, data: Any) -> Any:
+    #     """Recursively remove empty data: None, empty lists, and unavailable structs."""
+    #     if isinstance(data, dict):
+    #         # Prune `_unavailable` metrics completely
+    #         if data.get("available") is False and data.get("value") is None:
+    #             return None
+            
+    #         cleaned = {}
+    #         for k, v in data.items():
+    #             val = self._strip_empty(v)
+    #             if val is not None and val != []:
+    #                 cleaned[k] = val
+    #         return cleaned if cleaned else None
+    #     elif isinstance(data, list):
+    #         cleaned_list = [self._strip_empty(item) for item in data]
+    #         cleaned_list = [item for item in cleaned_list if item is not None and item != []]
+    #         return cleaned_list if cleaned_list else None
+    #     else:
+    #         return data
+
+# ------------------------------------------------------------------ summary
+    def _build_summary(
+        self,
+        overall_score: float,
+        all_seo_issues: List[SEOIssue],
+    ) -> Dict[str, Any]:
+        # Normalize rule checks for one main URL: deduplicate by rule_id so
+        # the same check is not counted once per page.
+        seen_rules: set = set()
+        normalized_failed: List[SEOIssue] = []
+        normalized_passed: List[SEOIssue] = []
+        for i in all_seo_issues:
+            key = i.rule_id
+            if key in seen_rules:
+                continue
+            seen_rules.add(key)
+            if i.status == "failed":
+                normalized_failed.append(i)
+            else:
+                normalized_passed.append(i)
+
+        failed = normalized_failed
+        passed = normalized_passed
+        tier_counts = {t.value: 0 for t in SeverityTier}
+        for i in failed:
+            tier_counts[i.severity.value] += 1
+
+        return {
+            "score": overall_score,
+            "health": get_status(overall_score),
+            "issues": {
+                "critical": tier_counts["critical"],
+                "high": tier_counts["high"],
+                "medium": tier_counts["medium"],
+                "low": tier_counts["low"],
+                "total": len(normalized_failed),
+            },
+            "checks": {
+                "passed": len(passed),
+                "failed": len(failed),
+                "total": len(passed) + len(failed),
+            },
+        }
+    #         return data
 
     # ------------------------------------------------------------------ summary
     def _build_summary(
@@ -446,6 +544,16 @@ class AuditResponseBuilder:
         rule_cache: Dict[str, Dict[str, bool]],
         total_pages: int,
     ) -> List[Dict[str, Any]]:
+        # Map internal rule categories to scoring categories (matching ScoreCalculator)
+        scoring_categories: Dict[str, set] = defaultdict(set)
+        for cat, rule_ids in main_rules_per_cat.items():
+            scoring_cat = (
+                "mobile"
+                if cat == "mobile"
+                else ScoreCalculator.CATEGORY_MAP.get(cat, cat)
+            )
+            scoring_categories[scoring_cat].update(rule_ids)
+
         # Per main rule: pass-rate across canonical pages.
         #   check_score = 100 * pages_passing / total_pages_checked
         #   checks_passed = #main_rules with check_score >= PASS_THRESHOLD
@@ -453,7 +561,7 @@ class AuditResponseBuilder:
         # the key is omitted entirely when a category has no failures.
         out: List[Dict[str, Any]] = []
         for cat, display in CATEGORY_DISPLAY.items():
-            main_rule_ids = main_rules_per_cat.get(cat, set())
+            main_rule_ids = scoring_categories.get(cat, set())
             checks_total = len(main_rule_ids)
             check_scores: List[float] = []
             checks_passed = 0
@@ -608,6 +716,11 @@ class AuditResponseBuilder:
                 issue_obj["evidence"] = {"locations": locations[:50]}  # cap to top 50 sample locations per issue
             elif first.evidence:
                 issue_obj["evidence"] = first.evidence
+            evidence_items = [
+                issue.evidence_v1 for issue in group if issue.evidence_v1
+            ]
+            if evidence_items:
+                issue_obj["evidence_v1"] = evidence_items[:50]
 
             if RULE_WHY.get(rule_id):
                 issue_obj["why"] = RULE_WHY.get(rule_id)
@@ -919,6 +1032,7 @@ class AuditResponseBuilder:
         links, images, content, external_deps, errors, metadata,
     ) -> Dict[str, Any]:
         return {
+            "id": str(audit_id),
             "audit_id": str(audit_id),
             "url": crawl_job.url if crawl_job else None,
             "domain": crawl_job.domain if crawl_job else None,

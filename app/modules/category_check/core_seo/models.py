@@ -168,6 +168,7 @@ class NormalizedResult:
     status: str = ""
     summary: dict[str, Any] = field(default_factory=dict)
     pages: list[dict[str, Any]] = field(default_factory=list)
+    content_pages: list[dict[str, Any]] = field(default_factory=list)
     events: list[dict[str, Any]] = field(default_factory=list)
     page_url: str = ""
     normalized_url: str = ""
@@ -229,6 +230,7 @@ class PipelineEvent:
     timestamp: str = field(default_factory=lambda: utc_now().isoformat())
     data: dict[str, Any] = field(default_factory=dict)
     payload: dict[str, Any] = field(default_factory=dict)
+    seq: int = 0
 
     def __post_init__(self):
         if not self.data:
