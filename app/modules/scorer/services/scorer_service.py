@@ -118,6 +118,19 @@ from app.modules.rule_engine.category_rules.html_validation import (
     HtmlSizeLimitRule,
     NoPlaceholderTextRule,
 )
+from app.modules.rule_engine.category_rules.redirect import (
+    NoHttpResourcesOnHttpsRule,
+    RedirectTypeRule,
+    NoHttpRefreshHeaderRule,
+    NoJavaScriptRedirectRule,
+    NoMetaRefreshRedirectRule,
+)
+from app.modules.rule_engine.category_rules.i18n import (
+    HTMLLangAttributeRule,
+    HreflangTagsRule,
+    NoHreflangOnNoindexPagesRule,
+    HreflangSelfReferenceRule,
+)
 
 
 class ScorerService:
@@ -258,6 +271,19 @@ class ScorerService:
             SingleHeadElementRule(),
             HtmlSizeLimitRule(),
             NoPlaceholderTextRule(),
+
+            # Internationalization (i18n) (4 rules)
+            HTMLLangAttributeRule(),
+            HreflangTagsRule(),
+            NoHreflangOnNoindexPagesRule(),
+            HreflangSelfReferenceRule(),
+
+            # Redirect (5 rules)
+            NoHttpResourcesOnHttpsRule(),
+            RedirectTypeRule(),
+            NoHttpRefreshHeaderRule(),
+            NoJavaScriptRedirectRule(),
+            NoMetaRefreshRedirectRule(),
         ]
         
         logger.info(f"Loaded {len(rules)} scoring rules")
@@ -467,6 +493,10 @@ class ScorerService:
         crawler_data = parsed_data.get('crawler_data', {}) or {}
         rt = crawler_data.get('response_time_ms', 0)
         data['http'] = {'status_code': crawler_data.get('status_code', 0), 'content_type': crawler_data.get('content_type', ''), 'response_time': rt / 1000.0 if rt else 0.0, 'headers': crawler_data.get('headers', {})}
+        # Add redirect chain for redirect rules
+        data['http']['redirect_chain'] = crawler_data.get('redirect_chain', [])
+        # Add network requests for mixed content detection
+        data['http']['network_requests'] = crawler_data.get('network_requests', [])
         document = parsed_data.get('document', {}) or {}
         url_str = document.get('url', '') or ''
         pu = urlparse(url_str) if url_str else None
@@ -477,6 +507,8 @@ class ScorerService:
         data['security_headers'] = {}
         data['robots'] = {}
         data['sitemap'] = {}
+        # Add raw HTML for meta/JS redirect detection
+        data['html'] = document.get('html', '') or parsed_data.get('html', '')
         return data
 
     def get_rule_statistics(self) -> Dict[str, Any]:

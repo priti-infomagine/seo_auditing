@@ -204,4 +204,5 @@ def _merge_render_into_fetch(initial: FetchResult, browser: FetchResult) -> Fetc
         error_type=None,
         render_mode="browser",
         render_reason=browser.render_reason,
+        network_requests=browser.network_requests,
     )

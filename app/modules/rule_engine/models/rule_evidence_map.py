@@ -189,6 +189,17 @@ RULE_AFFECTED_PART: Dict[str, str] = {
     "htmlval_007": "head",
     "htmlval_008": "html_size",
     "htmlval_009": "placeholder_text",
+    # i18n
+    "i18n_001": "html_lang",
+    "i18n_002": "hreflang",
+    "i18n_003": "hreflang_noindex",
+    "i18n_004": "hreflang_self",
+    # redirect
+    "redirect_001": "mixed_content",
+    "redirect_002": "redirect_type",
+    "redirect_003": "http_refresh_header",
+    "redirect_004": "javascript_redirect",
+    "redirect_005": "meta_refresh",
     # url_structure
     "url_structure_001": "Page URL, internal links",
     "url_structure_002": "Internal links",
@@ -251,6 +262,9 @@ HIGH_IMPACT_WARNINGS: set = {
     "url_structure_011",  # extreme URL length
     "url_structure_014",  # hash-based routing
     "url_structure_015",  # invalid encoding
+    # redirect
+    "redirect_001",       # mixed content on HTTPS (CRITICAL)
+    "redirect_004",       # JavaScript redirect (CRITICAL)
 }
 
 # ---------------------------------------------------------------------------
@@ -271,6 +285,8 @@ CATEGORY_DISPLAY: Dict[str, Dict[str, str]] = {
     "eeat":             {"id": "eeat",               "name": "EEAT"},
     "url_structure":    {"id": "url_structure",      "name": "URL Structure"},
     "html_validation":  {"id": "html_validation",    "name": "HTML Validation"},
+    "redirect":       {"id": "redirect",           "name": "Redirects"},
+    "i18n":           {"id": "i18n",               "name": "Internationalization"},
 }
 
 # ---------------------------------------------------------------------------
@@ -436,6 +452,17 @@ SUBCATEGORY_OF: Dict[str, str] = {
     "htmlval_007": "single_head",
     "htmlval_008": "html_size",
     "htmlval_009": "placeholder_text",
+    # i18n
+    "i18n_001": "html_lang",
+    "i18n_002": "hreflang_tags",
+    "i18n_003": "hreflang_noindex",
+    "i18n_004": "hreflang_self_reference",
+    # redirect
+    "redirect_001": "mixed_content",
+    "redirect_002": "redirect_type",
+    "redirect_003": "http_refresh_header",
+    "redirect_004": "javascript_redirect",
+    "redirect_005": "meta_refresh",
     # url_structure
     "url_structure_001": "url_structure",
     "url_structure_002": "url_structure",
@@ -483,6 +510,11 @@ SUBCATEGORY_NOT_AVAILABLE: set = {
     "single_head",
     "html_size",
     "placeholder_text",
+    # i18n
+    "html_lang",
+    "hreflang_tags",
+    "hreflang_noindex",
+    "hreflang_self_reference",
 }
 
 # ---------------------------------------------------------------------------
@@ -664,6 +696,17 @@ RECOMMENDATIONS: Dict[str, Dict[str, str]] = {
     "htmlval_007": {"action": "Ensure document has exactly one <head> element.", "effort": "low"},
     "htmlval_008": {"action": "Reduce HTML size: remove inline scripts/styles, minify, use external resources.", "effort": "medium"},
     "htmlval_009": {"action": "Replace placeholder content with final, meaningful content before publishing.", "effort": "low"},
+    # i18n
+    "i18n_001": {"action": "Add lang attribute to <html> tag (e.g., <html lang=\"en\">).", "effort": "low"},
+    "i18n_002": {"action": "Add hreflang annotations for each language/regional version of the page.", "effort": "medium"},
+    "i18n_003": {"action": "Remove hreflang from noindex pages. Ensure hreflang targets are indexable.", "effort": "medium"},
+    "i18n_004": {"action": "Add self-referencing hreflang annotation for the current page.", "effort": "low"},
+    # redirect
+    "redirect_001": {"action": "Update all resource URLs to HTTPS or use relative paths. Enable HTTPS for all assets.", "effort": "medium"},
+    "redirect_002": {"action": "Use 301/308 permanent redirects for canonicalization. Reserve 302/307 for temporary changes.", "effort": "low"},
+    "redirect_003": {"action": "Replace Refresh header with standard 301/302 redirect using Location header.", "effort": "low"},
+    "redirect_004": {"action": "Move redirect logic to server-side (301/302 HTTP redirect).", "effort": "medium"},
+    "redirect_005": {"action": "Replace meta refresh with server-side 301/302 redirect.", "effort": "low"},
 }
 
 # Human-readable title fallback per rule_id (for recommendations/priorities display).
@@ -867,6 +910,17 @@ RULE_TITLES: Dict[str, str] = {
     "htmlval_007": "Single Head Element",
     "htmlval_008": "HTML Size Limit",
     "htmlval_009": "No Placeholder Text",
+    # i18n
+    "i18n_001": "HTML Lang Attribute",
+    "i18n_002": "Hreflang Tags",
+    "i18n_003": "No Hreflang on Noindex Pages",
+    "i18n_004": "Hreflang Self-Reference",
+    # redirect
+    "redirect_001": "HTTP Resources on HTTPS (Mixed Content)",
+    "redirect_002": "Temporary Redirect in Chain",
+    "redirect_003": "HTTP Refresh Header",
+    "redirect_004": "JavaScript Redirect",
+    "redirect_005": "Meta Refresh Redirect",
 }
 
 RULE_WHY: Dict[str, str] = {
@@ -955,6 +1009,11 @@ RULE_WHY: Dict[str, str] = {
     "htmlval_007": "Multiple <head> elements are invalid HTML and can cause unpredictable browser behavior.",
     "htmlval_008": "Oversized HTML increases load time, hurts Core Web Vitals, and wastes bandwidth.",
     "htmlval_009": "Placeholder text signals unfinished content, damaging credibility and SEO.",
+    # i18n
+    "i18n_001": "Missing lang attribute prevents screen readers and search engines from identifying the page language.",
+    "i18n_002": "Missing hreflang annotations cause search engines to show wrong language version to users.",
+    "i18n_003": "Hreflang on noindex pages creates conflicting signals; search engines may ignore hreflang or index unwanted pages.",
+    "i18n_004": "Missing self-referencing hreflang makes the hreflang cluster incomplete and less reliable.",
 }
 RULE_WHAT: Dict[str, str] = {
     "links_006": "Crawl found pages with zero outbound internal links.",
@@ -1042,4 +1101,9 @@ RULE_WHAT: Dict[str, str] = {
     "htmlval_007": "Checks that the document contains exactly one <head> element.",
     "htmlval_008": "Validates HTML document size does not exceed configured threshold (default 1 MB).",
     "htmlval_009": "Scans visible content for placeholder text like lorem ipsum, TODO, coming soon, etc.",
+    # i18n
+    "i18n_001": "Checks that the HTML document declares its primary language via the lang attribute on the root <html> element.",
+    "i18n_002": "Checks that the page declares alternate language/regional versions using hreflang annotations.",
+    "i18n_003": "Checks that noindex pages do not declare hreflang annotations or serve as hreflang targets.",
+    "i18n_004": "Checks that each localized page includes a self-referencing hreflang annotation.",
 }

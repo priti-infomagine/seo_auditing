@@ -64,4 +64,5 @@ class BrowserFetcher(Fetcher):
             render_mode="browser",
             render_reason=render_res.render_reason,
             http_version=render_res.http_version,
+            network_requests=render_res.network_requests,
         )

@@ -57,6 +57,7 @@ class FetchResult:
     render_mode: str = "http"
     render_reason: str = "default_http"
     http_version: Optional[str] = None
+    network_requests: List[Dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass(slots=True)
@@ -73,6 +74,7 @@ class RenderResult:
     js_errors: List[str] = field(default_factory=list)
     failed_requests: List[Dict[str, Any]] = field(default_factory=list)
     http_version: Optional[str] = None
+    network_requests: List[Dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass(slots=True)

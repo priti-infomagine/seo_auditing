@@ -42,6 +42,7 @@ class PlaywrightRenderer:
         failed_requests: List[Dict] = []
         response_headers: Dict[str, str] = {}
         status_code = 200
+        network_requests: List[Dict[str, Any]] = []
 
         async with self.pool.get_page(self.config) as page:
             if not page:
@@ -65,6 +66,17 @@ class PlaywrightRenderer:
                 "url": req.url,
                 "failure": req.failure.error_text if (req.failure and hasattr(req.failure, "error_text")) else (str(req.failure) if req.failure else "unknown"),
             }))
+            
+            # Capture all network requests (sub-resources only, not main navigation)
+            def on_request(request):
+                if not request.is_navigation_request():
+                    network_requests.append({
+                        "url": request.url,
+                        "resource_type": request.resource_type,
+                        "method": request.method,
+                        "frame": request.frame.url if request.frame else None,
+                    })
+            page.on("request", on_request)
 
             try:
                 response = await page.goto(
@@ -100,6 +112,7 @@ class PlaywrightRenderer:
                     js_errors=js_errors,
                     failed_requests=failed_requests,
                     http_version=http_version,
+                    network_requests=network_requests,
                 )
 
             except Exception as exc:
@@ -117,4 +130,5 @@ class PlaywrightRenderer:
                     js_errors=js_errors,
                     failed_requests=failed_requests,
                     http_version=None,
+                    network_requests=network_requests,
                 )

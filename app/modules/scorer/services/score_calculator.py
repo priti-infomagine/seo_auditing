@@ -47,6 +47,8 @@ class ScoreCalculator:
         "eeat": 0.05,            # E-E-A-T trust signals
         "url_structure": 0.03,   # URL cleanliness, readability, structure
         "html_validation": 0.02, # HTML structural correctness
+        "redirect": 0.05,        # Redirect chain quality, client-side redirects
+        "i18n": 0.02,            # Internationalization (language, hreflang)
         "social": 0.00,          # Not scored (informational)
         "accessibility": 0.00,   # Not scored (separate audit)
     }
@@ -74,6 +76,8 @@ class ScoreCalculator:
         "eeat": "eeat",
         "url_structure": "url_structure",
         "html_validation": "html_validation",
+        "redirect": "redirect",
+        "i18n": "i18n",
     }
 
     # Severity penalties (per failed check) - aligned with Ahrefs/Semrush impact

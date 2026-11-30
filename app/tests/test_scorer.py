@@ -542,6 +542,144 @@ class TestIndividualRules:
         assert result[0].passed is False
         assert result[0].severity == Severity.CRITICAL
 
+    @pytest.mark.asyncio
+    async def test_redirect_no_http_resources_on_https(self, scorer_service):
+        """Test redirect_001: No HTTP Resources on HTTPS."""
+        from app.modules.rule_engine.category_rules.redirect import NoHttpResourcesOnHttpsRule
+        
+        rule = NoHttpResourcesOnHttpsRule()
+        
+        # Test non-HTTPS page (should pass with INFO)
+        result = await rule.evaluate({"url": {"https": False}})
+        assert result[0].passed is True
+        assert result[0].severity == Severity.INFO
+        
+        # Test HTTPS page with no mixed content
+        result = await rule.evaluate({
+            "url": {"https": True},
+            "http": {"network_requests": []},
+            "html": ""
+        })
+        assert result[0].passed is True
+        assert result[0].severity == Severity.PASSED
+        
+        # Test HTTPS page with mixed content in network requests
+        result = await rule.evaluate({
+            "url": {"https": True},
+            "http": {"network_requests": [
+                {"url": "http://moneymatters.co.in/image.jpg", "resource_type": "image"},
+                {"url": "https://moneymatters.co.in/script.js", "resource_type": "script"},
+            ]},
+            "html": ""
+        })
+        assert result[0].passed is False
+        assert result[0].severity == Severity.CRITICAL
+        assert result[0].data["count"] == 1
+
+    @pytest.mark.asyncio
+    async def test_redirect_type(self, scorer_service):
+        """Test redirect_002: Redirect Type."""
+        from app.modules.rule_engine.category_rules.redirect import RedirectTypeRule
+        
+        rule = RedirectTypeRule()
+        
+        # Test no redirect chain
+        result = await rule.evaluate({"http": {"redirect_chain": []}})
+        assert result[0].passed is True
+        assert result[0].severity == Severity.PASSED
+        
+        # Test permanent redirect chain (301, 308)
+        result = await rule.evaluate({
+            "http": {"redirect_chain": [
+                {"url": "http://moneymatters.co.in", "status_code": 301, "location": "https://moneymatters.co.in"},
+                {"url": "https://moneymatters.co.in", "status_code": 308, "location": "https://moneymatters.co.in/"},
+            ]}
+        })
+        assert result[0].passed is True
+        assert result[0].severity == Severity.PASSED
+        
+        # Test temporary redirect in chain (302)
+        result = await rule.evaluate({
+            "http": {"redirect_chain": [
+                {"url": "http://moneymatters.co.in", "status_code": 302, "location": "https://moneymatters.co.in"},
+            ]}
+        })
+        assert result[0].passed is False
+        assert result[0].severity == Severity.WARNING
+
+    @pytest.mark.asyncio
+    async def test_no_http_refresh_header(self, scorer_service):
+        """Test redirect_003: No HTTP Refresh Header."""
+        from app.modules.rule_engine.category_rules.redirect import NoHttpRefreshHeaderRule
+        
+        rule = NoHttpRefreshHeaderRule()
+        
+        # Test no refresh header
+        result = await rule.evaluate({"http": {"headers": {}}})
+        assert result[0].passed is True
+        assert result[0].severity == Severity.PASSED
+        
+        # Test with refresh header
+        result = await rule.evaluate({"http": {"headers": {"refresh": "0; url=https://moneymatters.co.in"}}})
+        assert result[0].passed is False
+        assert result[0].severity == Severity.WARNING
+
+    @pytest.mark.asyncio
+    async def test_no_javascript_redirect(self, scorer_service):
+        """Test redirect_004: No JavaScript Redirect."""
+        from app.modules.rule_engine.category_rules.redirect import NoJavaScriptRedirectRule
+        
+        rule = NoJavaScriptRedirectRule()
+        
+        # Test without browser data (should pass with INFO)
+        result = await rule.evaluate({"http": {"network_requests": []}})
+        assert result[0].passed is True
+        assert result[0].severity == Severity.INFO
+        
+        # Test with browser data but no JS redirects
+        result = await rule.evaluate({
+            "http": {"network_requests": [{"url": "https://moneymatters.co.in/script.js"}]},
+            "html": "<script>console.log('hello');</script>"
+        })
+        assert result[0].passed is True
+        assert result[0].severity == Severity.PASSED
+        
+        # Test with JS redirect in script
+        result = await rule.evaluate({
+            "http": {"network_requests": [{"url": "https://moneymatters.co.in/script.js"}]},
+            "html": '<script>window.location.href = "https://moneymatters.co.in/redirect";</script>'
+        })
+        assert result[0].passed is False
+        assert result[0].severity == Severity.CRITICAL
+
+    @pytest.mark.asyncio
+    async def test_no_meta_refresh_redirect(self, scorer_service):
+        """Test redirect_005: No Meta Refresh Redirect."""
+        from app.modules.rule_engine.category_rules.redirect import NoMetaRefreshRedirectRule
+        
+        rule = NoMetaRefreshRedirectRule()
+        
+        # Test no meta refresh
+        result = await rule.evaluate({"html": "<html><head></head><body>Content</body></html>"})
+        assert result[0].passed is True
+        assert result[0].severity == Severity.PASSED
+        
+        # Test immediate meta refresh
+        result = await rule.evaluate({
+            "html": '<html><head><meta http-equiv="refresh" content="0; url=https://moneymatters.co.in"></head><body></body></html>'
+        })
+        assert result[0].passed is False
+        assert result[0].severity == Severity.WARNING
+        assert result[0].data["immediate_count"] == 1
+        
+        # Test delayed meta refresh
+        result = await rule.evaluate({
+            "html": '<html><head><meta http-equiv="refresh" content="5; url=https://moneymatters.co.in"></head><body></body></html>'
+        })
+        assert result[0].passed is False
+        assert result[0].severity == Severity.WARNING
+        assert result[0].data["delayed_count"] == 1
+
 
 class TestScoreAPI:
     """Test the score API endpoint."""
