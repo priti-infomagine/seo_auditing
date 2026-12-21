@@ -48,6 +48,7 @@ from app.modules.category_check.content.router import (
 )
 from app.api.endpoints.v1.contact.router import router as contact_router
 from app.api.endpoints.v1.subscribe.router import router as subscribe_router
+from app.modules.claude_seo_audit.router import router as claude_seo_audit_router
 
 router = APIRouter()
 
@@ -77,5 +78,6 @@ router.include_router(core_seo_router, prefix="/category-check", tags=["Core SEO
 router.include_router(content_router, prefix="/category-check", tags=["Content"])
 router.include_router(contact_router, prefix="/contact", tags=["Contact"])
 router.include_router(subscribe_router, prefix="/subscribe", tags=["Subscribe"])
+router.include_router(claude_seo_audit_router, prefix="", tags=["Claude SEO Audit"])
 
 __all__ = ["router"]
