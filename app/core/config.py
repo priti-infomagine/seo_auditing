@@ -75,6 +75,10 @@ class Settings(BaseSettings):
     OLLAMA_MODEL: str = "qwen3:1.7b"
     OLLAMA_TIMEOUT: int = 2
     OLLAMA_TEMPERATURE: float = 0.1
+    GEO_OLLAMA_TIMEOUT_SECONDS: int = 120
+
+    # Paid ChatGPT citation checks stay off unless explicitly enabled in config.
+    GEO_DATAFORSEO_ENABLED: bool = False
 
     # ── Broken Link Checking ────────────────────────────────────────
     LINK_CHECK_TIMEOUT: float = 10.0

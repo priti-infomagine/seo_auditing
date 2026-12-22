@@ -49,6 +49,9 @@ import app.modules.separate_checks.google_lighthouse_check.model  # noqa: F401
 # SERP
 import app.modules.separate_checks.serp_rank_check.model  # noqa: F401
 
+# GEO category audit
+import app.modules.category_check.geo.db_models.audit_db  # noqa: F401
+
 # Config
 import app.modules.config.models  # noqa: F401
 
