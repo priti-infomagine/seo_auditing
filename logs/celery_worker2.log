@@ -1,0 +1,11 @@
+[2026-12-23 16:42:12,561: INFO/MainProcess] Connected to redis://127.0.0.1:6379/0
+[2026-12-23 16:42:12,600: INFO/MainProcess] mingle: searching for neighbors
+[2026-12-23 16:42:14,079: INFO/MainProcess] mingle: all alone
+[2026-12-23 16:42:15,915: INFO/MainProcess] celery@crawl2DESKTOP-85NG8U4 ready.
+[2026-12-23 16:47:24,661: INFO/MainProcess] sync with celery@crawl3DESKTOP-85NG8U4
+[2026-12-23 17:20:21,627: INFO/MainProcess] sync with celery@crawl3DESKTOP-85NG8U4
+[2026-12-23 17:21:51,158: INFO/MainProcess] Task geo_standalone.run_audit[4ba86381-58b8-4fc9-85b6-802d9f54c131] received
+[2026-12-23 17:21:56,292: INFO/MainProcess] missed heartbeat from celery@crawl3DESKTOP-85NG8U4
+[2026-12-23 17:23:01,474: INFO/MainProcess] Task geo_standalone.run_audit[4ba86381-58b8-4fc9-85b6-802d9f54c131] succeeded in 70.29699999999139s: 'adf0687c-fd28-4e77-bb4f-a2383f08109a'
+[2026-12-23 17:23:01,494: WARNING/MainProcess] Substantial drift from celery@crawl3DESKTOP-85NG8U4 may mean clocks are out of sync.  Current drift is 70 seconds.  [orig: 2026-12-23 17:23:01.493944 recv: 2026-12-23 17:21:51.095504]
+[2026-12-23 18:04:13,944: INFO/MainProcess] missed heartbeat from celery@crawl3DESKTOP-85NG8U4
