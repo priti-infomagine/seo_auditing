@@ -46,12 +46,12 @@ HTML = """
 
 
 def test_geo_request_has_page_bounds():
-    assert GeoAuditConfig(url="https://example.com").max_pages == 100
-    assert GeoAuditConfig(url="https://example.com", max_pages=500).max_pages == 500
+    assert GeoAuditConfig(url="https://kanhahometutions.com").max_pages == 100
+    assert GeoAuditConfig(url="https://kanhahometutions.com", max_pages=500).max_pages == 500
     with pytest.raises(ValidationError):
-        GeoAuditConfig(url="https://example.com", max_pages=501)
+        GeoAuditConfig(url="https://kanhahometutions.com", max_pages=501)
     with pytest.raises(ValidationError):
-        GeoAuditConfig(url="https://example.com", max_pages=0)
+        GeoAuditConfig(url="https://kanhahometutions.com", max_pages=0)
 
 
 def test_vendor_parser_features_drive_geo_signals_and_queries():

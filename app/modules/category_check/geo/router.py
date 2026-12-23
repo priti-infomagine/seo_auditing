@@ -16,7 +16,7 @@ from app.modules.category_check.geo.schema import (
     GeoAuditStartedResponse,
     GeoAuditStatusResponse,
 )
-from app.modules.category_check.geo.tasks import CELERY_AVAILABLE, run_audit
+from app.modules.category_check.geo.standalone_tasks import CELERY_AVAILABLE as STANDALONE_CELERY_AVAILABLE, run_audit as run_standalone_audit
 
 router = APIRouter(prefix="/geo")
 
@@ -26,50 +26,19 @@ async def start_geo_audit(config: GeoAuditConfig) -> GeoAuditStartedResponse:
     audit_id = str(uuid.uuid4())
     start_url = str(config.url)
     GeoEventBus.initialize(audit_id, start_url)
-    GeoEventBus.emit(
-        audit_id,
-        "audit_queued",
-        {
-            "start_url": start_url,
-            "max_pages": config.max_pages,
-            "sitemap_required": True,
-        },
-    )
-    task_args = (
-        audit_id,
-        start_url,
-        config.max_pages,
-        config.location_code,
-        config.language_code,
-    )
+    GeoEventBus.emit(audit_id, "audit_queued", {"start_url": start_url, "max_pages": config.max_pages, "sitemap_required": True})
+    task_args = (audit_id, start_url, config.max_pages)
 
-    if CELERY_AVAILABLE:
+    if STANDALONE_CELERY_AVAILABLE:
         try:
-            await asyncio.to_thread(run_audit.delay, *task_args)
-        except Exception as exc:
-            GeoEventBus.set_state(
-                audit_id,
-                status="failed",
-                stage="dispatch_failed",
-                error=f"{type(exc).__name__}: {exc}",
-            )
-            GeoEventBus.emit(
-                audit_id,
-                "audit_failed",
-                {"error": f"Celery dispatch failed: {type(exc).__name__}: {exc}"},
-            )
-            raise HTTPException(
-                status_code=503,
-                detail="GEO audit could not be queued. Check the Celery broker connection.",
-            ) from exc
+            await asyncio.to_thread(run_standalone_audit.delay, *task_args)
+        except Exception as exc:  # noqa: BLE001
+            GeoEventBus.set_state(audit_id, status="failed", stage="dispatch_failed", error=f"{type(exc).__name__}: {exc}")
+            raise HTTPException(status_code=503, detail="GEO audit could not be queued.") from exc
     else:
-        await asyncio.to_thread(run_audit, *task_args)
+        await asyncio.to_thread(run_standalone_audit, *task_args)
 
-    return GeoAuditStartedResponse(
-        audit_id=audit_id,
-        status="started",
-        message="GEO audit started",
-    )
+    return GeoAuditStartedResponse(audit_id=audit_id, status="started", message="GEO audit started")
 
 
 @router.get("/status/{audit_id}", response_model=GeoAuditStatusResponse)
@@ -166,6 +135,21 @@ async def geo_audit_websocket(websocket: WebSocket, audit_id: str) -> None:
             await asyncio.sleep(0.5)
     except WebSocketDisconnect:
         return
+
+
+@router.post("/standalone", status_code=202)
+async def start_standalone_geo_audit(config: GeoAuditConfig) -> dict:
+    audit_id = str(uuid.uuid4())
+    start_url = str(config.url)
+    task_args = (audit_id, start_url, config.max_pages, False)
+    if STANDALONE_CELERY_AVAILABLE:
+        try:
+            await asyncio.to_thread(run_standalone_audit.delay, *task_args)
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(status_code=503, detail=f"dispatch failed: {exc}") from exc
+    else:
+        await asyncio.to_thread(run_standalone_audit, *task_args)
+    return {"audit_id": audit_id, "status": "started", "message": "standalone GEO audit started"}
 
 
 __all__ = ["router"]

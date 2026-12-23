@@ -76195,3 +76195,28 @@ Call log:
 2026-12-22T14:44:27 | INFO | app | Worker process initialized with persistent background event loop (pid=19156)
 2026-12-22T14:44:40 | INFO | app | Celery broker pre-warm started in background
 2026-12-22T14:45:02 | INFO | app | Worker process initialized with persistent background event loop (pid=8124)
+2026-12-23T11:47:06 | INFO | app | Celery broker pre-warm started in background
+2026-12-23T11:52:12 | INFO | app | Celery broker pre-warm started in background
+2026-12-23T11:52:22 | INFO | app | Celery broker pre-warm started in background
+2026-12-23T11:53:19 | INFO | app | Celery broker pre-warm started in background
+2026-12-23T11:53:41 | INFO | app | Worker process initialized with persistent background event loop (pid=24076)
+2026-12-23T11:54:15 | INFO | app | Worker process initialized with persistent background event loop (pid=11844)
+2026-12-23T11:54:28 | INFO | app | Worker process initialized with persistent background event loop (pid=23724)
+2026-12-23T13:42:28 | INFO | app | Celery broker pre-warm started in background
+2026-12-23T13:51:37 | INFO | app | Worker process initialized with persistent background event loop (pid=22252)
+2026-12-23T13:51:38 | INFO | app | Celery broker pre-warm started in background
+2026-12-23T13:51:39 | INFO | app | Worker process initialized with persistent background event loop (pid=13624)
+2026-12-23T13:51:45 | INFO | app | Worker process initialized with persistent background event loop (pid=19328)
+2026-12-23T14:32:38 | INFO | app | Worker process initialized with persistent background event loop (pid=4700)
+2026-12-23T14:33:47 | INFO | app | Celery broker pre-warm started in background
+2026-12-23T14:34:09 | INFO | app | Celery broker pre-warm started in background
+2026-12-23T14:35:10 | INFO | app | Worker process initialized with persistent background event loop (pid=22600)
+2026-12-23T14:37:14 | INFO | app | Celery broker pre-warm started in background
+2026-12-23T14:39:41 | INFO | app | Celery broker pre-warm started in background
+2026-12-23T14:41:34 | INFO | app | Celery broker pre-warm started in background
+2026-12-23T14:42:43 | INFO | app | Celery broker pre-warm started in background
+2026-12-23T14:51:14 | INFO | app | Celery broker pre-warm started in background
+2026-12-23T14:51:45 | INFO | app | Celery broker pre-warm started in background
+2026-12-23T15:22:16 | INFO | app | Celery broker pre-warm started in background
+2026-12-23T15:22:27 | INFO | app | Celery broker pre-warm started in background
+2026-12-23T15:36:07 | INFO | app | Celery broker pre-warm started in background

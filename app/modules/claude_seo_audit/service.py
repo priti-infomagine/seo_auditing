@@ -26,8 +26,18 @@ SCRIPTS_DIR = Path(__file__).resolve().parents[3] / "vendor" / "claude-seo" / "s
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
-# Import render_page directly (Playwright Chromium renderer)
-from render_page import render_page  # noqa: E402
+# Import the geo standalone service's Playwright renderer (no vendor dependency)
+from app.modules.category_check.geo.geo_check_service import _render_with_playwright
+
+
+def render_page(url, mode="always", viewport="desktop", timeout_ms=30000,
+                extract_content=False, extract_accessibility=False):
+    html = _render_with_playwright(url)
+    if not html:
+        return {"error": "playwright render failed", "status_code": None, "content": None,
+                "url": url, "render_engine": None, "mode_used": "raw", "is_spa": None}
+    return {"error": None, "status_code": 200, "content": html, "raw_content": html,
+            "url": url, "render_engine": "playwright", "mode_used": "always", "is_spa": None}
 
 
 def _run_script(script_name: str, *args: str) -> dict:

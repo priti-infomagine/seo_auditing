@@ -32,6 +32,9 @@ task_routes = {
     "core_seo.*": {
         "queue": "crawler",
     },
+    "geo_standalone.*": {
+        "queue": "crawler",
+    },
     "reports.*": {
         "queue": "email",
     },
