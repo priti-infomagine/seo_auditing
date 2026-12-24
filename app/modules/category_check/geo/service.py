@@ -20,10 +20,25 @@ SCRIPTS_DIR = Path(__file__).resolve().parents[4] / "vendor" / "claude-seo" / "s
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
-import agentic_check as vendor_agentic_check  # noqa: E402
-import crawl_site as vendor_crawl_site  # noqa: E402
-import parse_html as vendor_parse_html  # noqa: E402
-from url_safety import decode_body, read_bounded_until, safe_requests_get  # noqa: E402
+try:
+    import agentic_check as vendor_agentic_check  # noqa: E402
+except ImportError:  # Vendor scripts are optional; use local fallbacks.
+    from . import vendor_fallback as vendor_agentic_check
+
+try:
+    import crawl_site as vendor_crawl_site  # noqa: E402
+except ImportError:
+    from . import vendor_fallback as vendor_crawl_site
+
+try:
+    import parse_html as vendor_parse_html  # noqa: E402
+except ImportError:
+    from . import vendor_fallback as vendor_parse_html
+
+try:
+    from url_safety import decode_body, read_bounded_until, safe_requests_get  # noqa: E402
+except ImportError:
+    from .vendor_fallback import decode_body, read_bounded_until, safe_requests_get
 
 DEFAULT_MAX_PAGES = 100
 MAX_PAGES = 500

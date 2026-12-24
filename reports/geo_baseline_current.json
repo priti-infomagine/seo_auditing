@@ -1,0 +1,211 @@
+{
+  "generated_by": "tests/test_geo_baseline.py",
+  "provisional": true,
+  "note": "Current implementation values, recorded for comparison. word_count is full visible text; paragraph_count is non-empty <p> count. These are not authoritative expected values.",
+  "pages": {
+    "home": {
+      "raw": {
+        "file": "I:\\Priti\\PROJECTS\\Automated SEO & Website Audit Tool\\backend\\tests\\fixtures\\geo\\home.raw.html",
+        "url": "https://kanhahometutions.com/",
+        "url_source": "urls.json",
+        "features": {
+          "title": "Home & Online Tutions with Personal Tutor and Teaching Job",
+          "word_count": 9,
+          "paragraph_count": 0,
+          "heading_outline_length": 0,
+          "question_headings": [],
+          "list_count": 0,
+          "table_count": 0,
+          "image_count": 0,
+          "images_with_alt": 0,
+          "external_citation_count": 0,
+          "answer_block_count": 0,
+          "short_paragraph_ratio": 0.0,
+          "schema_entity_count": 0,
+          "has_author": false,
+          "has_publication_date": false,
+          "canonical": "",
+          "robots": null
+        }
+      },
+      "rendered": {
+        "file": "I:\\Priti\\PROJECTS\\Automated SEO & Website Audit Tool\\backend\\tests\\fixtures\\geo\\home.raw.rendered.html",
+        "url": "https://kanhahometutions.com/",
+        "url_source": "render_manifest.json final_url",
+        "features": {
+          "title": "Home & Online Tutions with Personal Tutor and Teaching Job",
+          "word_count": 3303,
+          "paragraph_count": 1,
+          "heading_outline_length": 0,
+          "question_headings": [
+            "Looking Teachers for Home & Online ?",
+            "Why Choose Kanha Home Tuition?",
+            "What people Think About Us"
+          ],
+          "list_count": 33,
+          "table_count": 0,
+          "image_count": 108,
+          "images_with_alt": 99,
+          "external_citation_count": 1,
+          "answer_block_count": 0,
+          "short_paragraph_ratio": 1.0,
+          "schema_entity_count": 1,
+          "has_author": false,
+          "has_publication_date": false,
+          "canonical": "",
+          "robots": null
+        }
+      }
+    },
+    "city": {
+      "raw": {
+        "file": "I:\\Priti\\PROJECTS\\Automated SEO & Website Audit Tool\\backend\\tests\\fixtures\\geo\\city.raw.html",
+        "url": "https://kanhahometutions.com/cbse-tutors-in-jaipur",
+        "url_source": "urls.json",
+        "features": {
+          "title": "Home & Online Tutions with Personal Tutor and Teaching Job",
+          "word_count": 9,
+          "paragraph_count": 0,
+          "heading_outline_length": 0,
+          "question_headings": [],
+          "list_count": 0,
+          "table_count": 0,
+          "image_count": 0,
+          "images_with_alt": 0,
+          "external_citation_count": 0,
+          "answer_block_count": 0,
+          "short_paragraph_ratio": 0.0,
+          "schema_entity_count": 0,
+          "has_author": false,
+          "has_publication_date": false,
+          "canonical": "",
+          "robots": null
+        }
+      },
+      "rendered": {
+        "file": "I:\\Priti\\PROJECTS\\Automated SEO & Website Audit Tool\\backend\\tests\\fixtures\\geo\\city.raw.rendered.html",
+        "url": "https://kanhahometutions.com/cbse-tutors-in-jaipur",
+        "url_source": "render_manifest.json final_url",
+        "features": {
+          "title": "CBSE Tutors in Jaipur | Expert Coaching for CBSE Students",
+          "word_count": 1880,
+          "paragraph_count": 0,
+          "heading_outline_length": 0,
+          "question_headings": [],
+          "list_count": 25,
+          "table_count": 0,
+          "image_count": 76,
+          "images_with_alt": 30,
+          "external_citation_count": 1,
+          "answer_block_count": 0,
+          "short_paragraph_ratio": 0.0,
+          "schema_entity_count": 0,
+          "has_author": false,
+          "has_publication_date": false,
+          "canonical": "",
+          "robots": null
+        }
+      }
+    },
+    "policy": {
+      "raw": {
+        "file": "I:\\Priti\\PROJECTS\\Automated SEO & Website Audit Tool\\backend\\tests\\fixtures\\geo\\policy.raw.html",
+        "url": "https://kanhahometutions.com/privacy-policy",
+        "url_source": "urls.json",
+        "features": {
+          "title": "Home & Online Tutions with Personal Tutor and Teaching Job",
+          "word_count": 9,
+          "paragraph_count": 0,
+          "heading_outline_length": 0,
+          "question_headings": [],
+          "list_count": 0,
+          "table_count": 0,
+          "image_count": 0,
+          "images_with_alt": 0,
+          "external_citation_count": 0,
+          "answer_block_count": 0,
+          "short_paragraph_ratio": 0.0,
+          "schema_entity_count": 0,
+          "has_author": false,
+          "has_publication_date": false,
+          "canonical": "",
+          "robots": null
+        }
+      },
+      "rendered": {
+        "file": "I:\\Priti\\PROJECTS\\Automated SEO & Website Audit Tool\\backend\\tests\\fixtures\\geo\\policy.raw.rendered.html",
+        "url": "https://kanhahometutions.com/privacypolicy.html",
+        "url_source": "render_manifest.json final_url",
+        "features": {
+          "title": "Privacy Policy",
+          "word_count": 698,
+          "paragraph_count": 13,
+          "heading_outline_length": 0,
+          "question_headings": [],
+          "list_count": 3,
+          "table_count": 0,
+          "image_count": 16,
+          "images_with_alt": 16,
+          "external_citation_count": 2,
+          "answer_block_count": 4,
+          "short_paragraph_ratio": 1.0,
+          "schema_entity_count": 0,
+          "has_author": false,
+          "has_publication_date": false,
+          "canonical": "",
+          "robots": null
+        }
+      }
+    },
+    "login": {
+      "raw": {
+        "file": "I:\\Priti\\PROJECTS\\Automated SEO & Website Audit Tool\\backend\\tests\\fixtures\\geo\\login.raw.html",
+        "url": "https://kanhahometutions.com/student-signin",
+        "url_source": "urls.json",
+        "features": {
+          "title": "Home & Online Tutions with Personal Tutor and Teaching Job",
+          "word_count": 9,
+          "paragraph_count": 0,
+          "heading_outline_length": 0,
+          "question_headings": [],
+          "list_count": 0,
+          "table_count": 0,
+          "image_count": 0,
+          "images_with_alt": 0,
+          "external_citation_count": 0,
+          "answer_block_count": 0,
+          "short_paragraph_ratio": 0.0,
+          "schema_entity_count": 0,
+          "has_author": false,
+          "has_publication_date": false,
+          "canonical": "",
+          "robots": null
+        }
+      },
+      "rendered": {
+        "file": "I:\\Priti\\PROJECTS\\Automated SEO & Website Audit Tool\\backend\\tests\\fixtures\\geo\\login.raw.rendered.html",
+        "url": "https://kanhahometutions.com/student-signin",
+        "url_source": "render_manifest.json final_url",
+        "features": {
+          "title": "Home Tuitions Jaipur",
+          "word_count": 28,
+          "paragraph_count": 0,
+          "heading_outline_length": 0,
+          "question_headings": [],
+          "list_count": 0,
+          "table_count": 0,
+          "image_count": 9,
+          "images_with_alt": 1,
+          "external_citation_count": 0,
+          "answer_block_count": 0,
+          "short_paragraph_ratio": 0.0,
+          "schema_entity_count": 0,
+          "has_author": false,
+          "has_publication_date": false,
+          "canonical": "https://kanhahometutions.com/home-tutors-jaipur",
+          "robots": null
+        }
+      }
+    }
+  }
+}

@@ -75,10 +75,20 @@ class Settings(BaseSettings):
     OLLAMA_MODEL: str = "qwen3:1.7b"
     OLLAMA_TIMEOUT: int = 2
     OLLAMA_TEMPERATURE: float = 0.1
-    GEO_OLLAMA_TIMEOUT_SECONDS: int = 120
+    GEO_OLLAMA_TIMEOUT_SECONDS: int = 2
 
     # Paid ChatGPT citation checks stay off unless explicitly enabled in config.
-    GEO_DATAFORSEO_ENABLED: bool = False
+    GEO_DATAFORSEO_ENABLED: bool = True
+
+    # ── Optional external platform checks (site-level, opt-in) ──────────
+    # Default: local evidence only.  Enable with GEO_EXTERNAL_CHECKS_ENABLED=true
+    # and list platforms in GEO_EXTERNAL_PLATFORMS (comma separated).
+    GEO_EXTERNAL_CHECKS_ENABLED: bool = False
+    GEO_EXTERNAL_PLATFORMS: str = ""
+    GEO_EXTERNAL_TIMEOUT_SECONDS: float = 15.0
+    GEO_EXTERNAL_MAX_CONCURRENCY: int = 3
+    GEO_EXTERNAL_MAX_URLS: int = 3
+    YOUTUBE_API_KEY: str = ""
 
     # ── Broken Link Checking ────────────────────────────────────────
     LINK_CHECK_TIMEOUT: float = 10.0

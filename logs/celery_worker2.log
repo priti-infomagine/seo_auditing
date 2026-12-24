@@ -9,3 +9,315 @@
 [2026-12-23 17:23:01,474: INFO/MainProcess] Task geo_standalone.run_audit[4ba86381-58b8-4fc9-85b6-802d9f54c131] succeeded in 70.29699999999139s: 'adf0687c-fd28-4e77-bb4f-a2383f08109a'
 [2026-12-23 17:23:01,494: WARNING/MainProcess] Substantial drift from celery@crawl3DESKTOP-85NG8U4 may mean clocks are out of sync.  Current drift is 70 seconds.  [orig: 2026-12-23 17:23:01.493944 recv: 2026-12-23 17:21:51.095504]
 [2026-12-23 18:04:13,944: INFO/MainProcess] missed heartbeat from celery@crawl3DESKTOP-85NG8U4
+[2026-12-24 12:20:10,786: INFO/MainProcess] sync with celery@crawl3DESKTOP-85NG8U4
+[2026-12-24 12:21:29,259: INFO/MainProcess] Task geo_standalone.run_audit[d34575d7-613a-4719-ba46-1a3f4332bf60] received
+[2026-12-24 12:21:29,449: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 12:21:29,449: WARNING/MainProcess]  
+[2026-12-24 12:21:29,449: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 12:21:30,996: INFO/MainProcess] Task geo_standalone.run_audit[d34575d7-613a-4719-ba46-1a3f4332bf60] succeeded in 1.7339999999967404s: 'fc18e489-a6f3-44d0-a91d-ef6fc404236f'
+[2026-12-24 13:02:09,830: INFO/MainProcess] missed heartbeat from celery@crawl3DESKTOP-85NG8U4
+[2026-12-24 13:40:33,124: INFO/MainProcess] missed heartbeat from celery@crawl3DESKTOP-85NG8U4
+[2026-12-24 15:15:37,469: INFO/MainProcess] missed heartbeat from celery@crawl3DESKTOP-85NG8U4
+[2026-12-24 15:45:55,615: INFO/MainProcess] missed heartbeat from celery@crawl3DESKTOP-85NG8U4
+[2026-12-24 18:08:14,400: INFO/MainProcess] Task geo_standalone.run_audit[937a0625-eb43-4abc-ba3e-b79e52af93ce] received
+[2026-12-24 18:08:14,636: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:08:14,641: WARNING/MainProcess]  
+[2026-12-24 18:08:14,641: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:08:21,217: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:08:21,217: WARNING/MainProcess]  
+[2026-12-24 18:08:21,217: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:08:24,382: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:08:24,383: WARNING/MainProcess]  
+[2026-12-24 18:08:24,383: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:08:28,223: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:08:28,223: WARNING/MainProcess]  
+[2026-12-24 18:08:28,224: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:08:30,889: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:08:30,889: WARNING/MainProcess]  
+[2026-12-24 18:08:30,889: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:08:34,997: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:08:35,002: WARNING/MainProcess]  
+[2026-12-24 18:08:35,002: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:08:37,957: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:08:37,957: WARNING/MainProcess]  
+[2026-12-24 18:08:37,957: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:08:41,176: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:08:41,176: WARNING/MainProcess]  
+[2026-12-24 18:08:41,176: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:08:45,337: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:08:45,337: WARNING/MainProcess]  
+[2026-12-24 18:08:45,337: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:08:48,999: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:08:48,999: WARNING/MainProcess]  
+[2026-12-24 18:08:48,999: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:08:52,053: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:08:52,053: WARNING/MainProcess]  
+[2026-12-24 18:08:52,053: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:08:55,293: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:08:55,293: WARNING/MainProcess]  
+[2026-12-24 18:08:55,293: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:08:58,243: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:08:58,243: WARNING/MainProcess]  
+[2026-12-24 18:08:58,243: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:09:01,595: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:09:01,595: WARNING/MainProcess]  
+[2026-12-24 18:09:01,595: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:09:04,363: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:09:04,365: WARNING/MainProcess]  
+[2026-12-24 18:09:04,365: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:09:07,773: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:09:07,773: WARNING/MainProcess]  
+[2026-12-24 18:09:07,773: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:09:11,715: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:09:11,715: WARNING/MainProcess]  
+[2026-12-24 18:09:11,715: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:09:14,557: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:09:14,557: WARNING/MainProcess]  
+[2026-12-24 18:09:14,557: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:09:17,505: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:09:17,505: WARNING/MainProcess]  
+[2026-12-24 18:09:17,505: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:09:20,643: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:09:20,643: WARNING/MainProcess]  
+[2026-12-24 18:09:20,643: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:09:23,913: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:09:23,913: WARNING/MainProcess]  
+[2026-12-24 18:09:23,913: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:09:27,369: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:09:27,369: WARNING/MainProcess]  
+[2026-12-24 18:09:27,372: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:09:31,233: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:09:31,233: WARNING/MainProcess]  
+[2026-12-24 18:09:31,235: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:09:34,394: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:09:34,395: WARNING/MainProcess]  
+[2026-12-24 18:09:34,395: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:09:37,252: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:09:37,252: WARNING/MainProcess]  
+[2026-12-24 18:09:37,252: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:09:39,423: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:09:39,423: WARNING/MainProcess]  
+[2026-12-24 18:09:39,423: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:09:43,279: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:09:43,279: WARNING/MainProcess]  
+[2026-12-24 18:09:43,279: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:09:45,786: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:09:45,786: WARNING/MainProcess]  
+[2026-12-24 18:09:45,786: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:09:48,365: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:09:48,365: WARNING/MainProcess]  
+[2026-12-24 18:09:48,365: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:09:50,845: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:09:50,845: WARNING/MainProcess]  
+[2026-12-24 18:09:50,845: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:09:53,605: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:09:53,607: WARNING/MainProcess]  
+[2026-12-24 18:09:53,607: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:09:57,323: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:09:57,325: WARNING/MainProcess]  
+[2026-12-24 18:09:57,325: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:10:00,603: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:10:00,603: WARNING/MainProcess]  
+[2026-12-24 18:10:00,603: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:10:05,777: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:10:05,777: WARNING/MainProcess]  
+[2026-12-24 18:10:05,777: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:10:07,393: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:10:07,393: WARNING/MainProcess]  
+[2026-12-24 18:10:07,393: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:10:09,565: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:10:09,565: WARNING/MainProcess]  
+[2026-12-24 18:10:09,567: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:10:12,373: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:10:12,373: WARNING/MainProcess]  
+[2026-12-24 18:10:12,373: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:10:15,755: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:10:15,755: WARNING/MainProcess]  
+[2026-12-24 18:10:15,755: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:10:20,756: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:10:20,756: WARNING/MainProcess]  
+[2026-12-24 18:10:20,756: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:10:23,573: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:10:23,573: WARNING/MainProcess]  
+[2026-12-24 18:10:23,573: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:10:26,993: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:10:26,993: WARNING/MainProcess]  
+[2026-12-24 18:10:26,997: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:10:30,396: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:10:30,396: WARNING/MainProcess]  
+[2026-12-24 18:10:30,396: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:10:34,645: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:10:34,645: WARNING/MainProcess]  
+[2026-12-24 18:10:34,645: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:10:38,567: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:10:38,567: WARNING/MainProcess]  
+[2026-12-24 18:10:38,567: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:10:39,353: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:10:39,353: WARNING/MainProcess]  
+[2026-12-24 18:10:39,353: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:10:42,363: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:10:42,364: WARNING/MainProcess]  
+[2026-12-24 18:10:42,364: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:10:45,938: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:10:45,938: WARNING/MainProcess]  
+[2026-12-24 18:10:45,938: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:10:50,453: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:10:50,456: WARNING/MainProcess]  
+[2026-12-24 18:10:50,456: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:10:54,305: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:10:54,305: WARNING/MainProcess]  
+[2026-12-24 18:10:54,305: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:10:57,217: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:10:57,217: WARNING/MainProcess]  
+[2026-12-24 18:10:57,217: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:00,187: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:00,187: WARNING/MainProcess]  
+[2026-12-24 18:11:00,187: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:02,455: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:02,455: WARNING/MainProcess]  
+[2026-12-24 18:11:02,455: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:07,503: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:07,503: WARNING/MainProcess]  
+[2026-12-24 18:11:07,503: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:09,580: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:09,580: WARNING/MainProcess]  
+[2026-12-24 18:11:09,580: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:11,483: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:11,483: WARNING/MainProcess]  
+[2026-12-24 18:11:11,484: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:13,959: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:13,959: WARNING/MainProcess]  
+[2026-12-24 18:11:13,961: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:15,730: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:15,731: WARNING/MainProcess]  
+[2026-12-24 18:11:15,731: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:18,293: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:18,293: WARNING/MainProcess]  
+[2026-12-24 18:11:18,293: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:21,025: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:21,025: WARNING/MainProcess]  
+[2026-12-24 18:11:21,025: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:22,915: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:22,915: WARNING/MainProcess]  
+[2026-12-24 18:11:22,915: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:25,073: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:25,073: WARNING/MainProcess]  
+[2026-12-24 18:11:25,075: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:27,512: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:27,513: WARNING/MainProcess]  
+[2026-12-24 18:11:27,513: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:29,719: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:29,719: WARNING/MainProcess]  
+[2026-12-24 18:11:29,719: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:31,681: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:31,681: WARNING/MainProcess]  
+[2026-12-24 18:11:31,682: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:33,528: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:33,528: WARNING/MainProcess]  
+[2026-12-24 18:11:33,528: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:36,945: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:36,947: WARNING/MainProcess]  
+[2026-12-24 18:11:36,947: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:42,075: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:42,075: WARNING/MainProcess]  
+[2026-12-24 18:11:42,077: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:44,403: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:44,409: WARNING/MainProcess]  
+[2026-12-24 18:11:44,409: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:46,593: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:46,593: WARNING/MainProcess]  
+[2026-12-24 18:11:46,593: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:48,700: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:48,700: WARNING/MainProcess]  
+[2026-12-24 18:11:48,700: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:50,165: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:50,165: WARNING/MainProcess]  
+[2026-12-24 18:11:50,165: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:52,433: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:52,433: WARNING/MainProcess]  
+[2026-12-24 18:11:52,433: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:54,297: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:54,297: WARNING/MainProcess]  
+[2026-12-24 18:11:54,297: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:57,651: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:57,651: WARNING/MainProcess]  
+[2026-12-24 18:11:57,652: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:11:59,635: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:11:59,635: WARNING/MainProcess]  
+[2026-12-24 18:11:59,635: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:12:03,516: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:12:03,516: WARNING/MainProcess]  
+[2026-12-24 18:12:03,516: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:12:05,598: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:12:05,598: WARNING/MainProcess]  
+[2026-12-24 18:12:05,603: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:12:07,913: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:12:07,913: WARNING/MainProcess]  
+[2026-12-24 18:12:07,913: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:12:10,020: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:12:10,020: WARNING/MainProcess]  
+[2026-12-24 18:12:10,020: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:12:11,575: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:12:11,575: WARNING/MainProcess]  
+[2026-12-24 18:12:11,581: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:12:13,407: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:12:13,407: WARNING/MainProcess]  
+[2026-12-24 18:12:13,412: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:12:16,772: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:12:16,773: WARNING/MainProcess]  
+[2026-12-24 18:12:16,774: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:12:20,073: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:12:20,073: WARNING/MainProcess]  
+[2026-12-24 18:12:20,073: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:12:22,703: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:12:22,703: WARNING/MainProcess]  
+[2026-12-24 18:12:22,703: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:12:25,416: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:12:25,416: WARNING/MainProcess]  
+[2026-12-24 18:12:25,416: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:12:29,117: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:12:29,117: WARNING/MainProcess]  
+[2026-12-24 18:12:29,117: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:12:32,254: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:12:32,254: WARNING/MainProcess]  
+[2026-12-24 18:12:32,254: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:12:35,015: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:12:35,015: WARNING/MainProcess]  
+[2026-12-24 18:12:35,015: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:12:38,643: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:12:38,643: WARNING/MainProcess]  
+[2026-12-24 18:12:38,643: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:12:41,544: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:12:41,552: WARNING/MainProcess]  
+[2026-12-24 18:12:41,553: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:12:45,094: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:12:45,095: WARNING/MainProcess]  
+[2026-12-24 18:12:45,095: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:12:47,792: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:12:47,792: WARNING/MainProcess]  
+[2026-12-24 18:12:47,793: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:12:52,053: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:12:52,053: WARNING/MainProcess]  
+[2026-12-24 18:12:52,055: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:12:54,817: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:12:54,817: WARNING/MainProcess]  
+[2026-12-24 18:12:54,817: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:12:57,536: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:12:57,536: WARNING/MainProcess]  
+[2026-12-24 18:12:57,536: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:13:03,950: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:13:03,950: WARNING/MainProcess]  
+[2026-12-24 18:13:03,950: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:13:06,588: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:13:06,588: WARNING/MainProcess]  
+[2026-12-24 18:13:06,588: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:13:10,455: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:13:10,457: WARNING/MainProcess]  
+[2026-12-24 18:13:10,457: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:13:14,375: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:13:14,375: WARNING/MainProcess]  
+[2026-12-24 18:13:14,377: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:13:17,477: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-24 18:13:17,477: WARNING/MainProcess]  
+[2026-12-24 18:13:17,482: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-24 18:13:25,577: INFO/MainProcess] Task geo_standalone.run_audit[937a0625-eb43-4abc-ba3e-b79e52af93ce] succeeded in 311.125s: '98cae642-677b-4449-a626-797dc9c3d600'

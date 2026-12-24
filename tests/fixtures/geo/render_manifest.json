@@ -1,0 +1,58 @@
+{
+  "generated_by": "scripts/render_geo_pages.py",
+  "pages": {
+    "home": {
+      "url": "https://kanhahometutions.com/",
+      "raw_file": "home.raw.html",
+      "status": 200,
+      "final_url": "https://kanhahometutions.com/",
+      "content_type": "text/html",
+      "title": "Home & Online Tutions with Personal Tutor and Teaching Job",
+      "text_chars": 18549,
+      "word_count": 3315,
+      "has_form": true,
+      "ok": true,
+      "output": "I:\\Priti\\PROJECTS\\Automated SEO & Website Audit Tool\\backend\\tests\\fixtures\\geo\\home.raw.rendered.html"
+    },
+    "city": {
+      "url": "https://kanhahometutions.com/cbse-tutors-in-jaipur",
+      "raw_file": "city.raw.html",
+      "status": 200,
+      "final_url": "https://kanhahometutions.com/cbse-tutors-in-jaipur",
+      "content_type": "text/html",
+      "title": "CBSE Tutors in Jaipur | Expert Coaching for CBSE Students",
+      "text_chars": 7753,
+      "word_count": 1392,
+      "has_form": true,
+      "ok": true,
+      "output": "I:\\Priti\\PROJECTS\\Automated SEO & Website Audit Tool\\backend\\tests\\fixtures\\geo\\city.raw.rendered.html"
+    },
+    "policy": {
+      "url": "https://kanhahometutions.com/privacy-policy",
+      "raw_file": "policy.raw.html",
+      "status": 200,
+      "final_url": "https://kanhahometutions.com/privacypolicy.html",
+      "content_type": "text/html",
+      "title": "Privacy Policy",
+      "text_chars": 3880,
+      "word_count": 686,
+      "has_form": false,
+      "ok": true,
+      "output": "I:\\Priti\\PROJECTS\\Automated SEO & Website Audit Tool\\backend\\tests\\fixtures\\geo\\policy.raw.rendered.html"
+    },
+    "login": {
+      "url": "https://kanhahometutions.com/student-signin",
+      "raw_file": "login.raw.html",
+      "status": 200,
+      "final_url": "https://kanhahometutions.com/student-signin",
+      "content_type": "text/html",
+      "title": "Home Tuitions Jaipur",
+      "text_chars": 109,
+      "word_count": 25,
+      "has_form": true,
+      "ok": true,
+      "output": "I:\\Priti\\PROJECTS\\Automated SEO & Website Audit Tool\\backend\\tests\\fixtures\\geo\\login.raw.rendered.html"
+    }
+  },
+  "all_ok": true
+}
