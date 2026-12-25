@@ -127,15 +127,18 @@ def test_enabled_dataforseo_call_returns_site_citations(monkeypatch):
                         "cost": 0.004,
                         "result": [
                             {
-                                "model": "chatgpt-search",
                                 "datetime": "2026-12-01 10:00:00 +00:00",
-                                "markdown": "BrightCo is cited as a source.",
-                                "sources": [
+                                "items": [
                                     {
-                                        "title": "BrightCo guide",
-                                        "domain": "www.example.com",
-                                        "url": "https://www.example.com/guide",
-                                        "snippet": "A useful guide.",
+                                        "answer": "BrightCo is cited as a source.",
+                                        "sources": [
+                                            {
+                                                "title": "BrightCo guide",
+                                                "domain": "www.example.com",
+                                                "url": "https://www.example.com/guide",
+                                                "snippet": "A useful guide.",
+                                            }
+                                        ],
                                     }
                                 ],
                             }
@@ -174,8 +177,8 @@ def test_enabled_dataforseo_call_returns_site_citations(monkeypatch):
     assert result["queries_cited_domain"] == 1
     assert result["queries"][0]["site_cited"] is True
     assert calls[0][0] == service_module.DATAFORSEO_SCRAPER_ENDPOINT
-    assert calls[0][1][0]["keyword"] == "What is solar energy?"
-    assert calls[0][1][0]["force_web_search"] is True
+    assert calls[0][1][0]["target"][0]["keyword"] == "What is solar energy?"
+    assert calls[0][1][0]["platform"] == "chat_gpt"
 
 
 def test_inline_task_publishes_completed_report(monkeypatch):

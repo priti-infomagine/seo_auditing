@@ -37,7 +37,7 @@ ERROR_MARKERS = re.compile(
 MIN_RENDERED_CHARS = 300
 
 
-def load_urls(raw: str) -> dict[str, str]:
+async def load_urls(raw: str) -> dict[str, str]:
     path = Path(raw)
     if path.exists():
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -51,7 +51,7 @@ def load_urls(raw: str) -> dict[str, str]:
     return {name: str(data[name]) for name in PAGES}
 
 
-def looks_like_error(
+async def looks_like_error(
     status: int | None,
     title: str,
     text: str,

@@ -346,13 +346,23 @@ def _classify_page(f: dict[str, Any]) -> dict[str, Any]:
 NEAR_DUPLICATE_THRESHOLD = 0.85
 
 
+def _normalized_tokens(text: str) -> list[str]:
+    return [w for w in re.findall(r"\b[\w'-]+\b", (text or "").lower()) if len(w) > 2]
+
+
 def _normalized_words(text: str) -> set[str]:
-    return {w for w in re.findall(r"\b[\w'-]+\b", (text or "").lower()) if len(w) > 2}
+    return set(_normalized_tokens(text))
 
 
 def _content_fingerprint(visible_text: str) -> str:
-    """Stable sha256 fingerprint of normalized visible text for exact-dup detection."""
-    return hashlib.sha256(" ".join(_normalized_words(visible_text)).encode("utf-8")).hexdigest()
+    """Stable sha256 fingerprint of normalized visible text for exact-dup detection.
+
+    Tokens are joined in document order (not a set) so the digest is stable
+    across processes and preserves word order.  The input must be the full
+    visible text; truncating it (e.g. to a preview) creates false duplicates
+    when pages share a long header/hero block.
+    """
+    return hashlib.sha256(" ".join(_normalized_tokens(visible_text)).encode("utf-8")).hexdigest()
 
 
 def _jaccard(a: set[str], b: set[str]) -> float:
@@ -375,7 +385,9 @@ def _detect_content_duplicates(pages: list[dict[str, Any]]) -> list[dict[str, An
     scored = [p for p in pages if p.get("features")]
     for p in scored:
         f = p["features"]
-        visible = f.get("excerpt") or f.get("visible_text") or ""
+        # Use the full normalized text, not the 1800-char preview: pages that
+        # share a long header/hero block would otherwise be false duplicates.
+        visible = f.get("visible_text") or f.get("excerpt") or ""
         p["content_hash"] = _content_fingerprint(visible) if visible else None
         p["is_duplicate"] = False
         p["duplicate_of"] = None
@@ -628,6 +640,7 @@ def extract_page_features(
         "schema_valid": schema_valid,
         "schema_errors": schema_errors,
         "hidden_ai_directives": [],
+        "visible_text": visible_text,
         "excerpt": visible_text[:1800],
         # Phase 2 content extraction (additive; scoring does not consume these yet).
         "main_content_word_count": main_word_count,
@@ -1887,6 +1900,8 @@ def generate_report(data: dict[str, Any]) -> str:
         lines.append(f"- content_source: {p.get('content_source') or prov.get('content_source')}  technical_source: {p.get('technical_source') or prov.get('technical_source')}  raw_status: {p.get('raw_status') or prov.get('raw_status')}  rendered_status: {p.get('rendered_status') or prov.get('rendered_status')}")
         if p.get("page_type"):
             lines.append(f"- page_type: {p['page_type']} (confidence {p.get('page_confidence')})")
+        if p.get("content_depth_score") is not None:
+            lines.append(f"- content_depth_score: {p['content_depth_score']}")
         if p.get("raw_final_url") or prov.get("raw_final_url"):
             lines.append(f"- raw_final_url: {p.get('raw_final_url') or prov.get('raw_final_url')}  rendered_final_url: {p.get('rendered_final_url') or prov.get('rendered_final_url')}")
         lines.append(f"- raw_words: {p.get('raw_word_count') or prov.get('raw_word_count')}  rendered_words: {p.get('rendered_word_count') or prov.get('rendered_word_count')}  words_without_js: {p.get('words_without_js') or prov.get('words_without_js')}")

@@ -321,3 +321,12 @@
 [2026-12-24 18:13:17,477: WARNING/MainProcess]  
 [2026-12-24 18:13:17,482: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
 [2026-12-24 18:13:25,577: INFO/MainProcess] Task geo_standalone.run_audit[937a0625-eb43-4abc-ba3e-b79e52af93ce] succeeded in 311.125s: '98cae642-677b-4449-a626-797dc9c3d600'
+[2026-12-25 11:09:52,783: INFO/MainProcess] sync with celery@crawl3DESKTOP-85NG8U4
+[2026-12-25 11:12:21,103: INFO/MainProcess] Task geo_standalone.run_audit[fd733a30-b49f-4836-87b4-7d05fd8db645] received
+[2026-12-25 11:12:21,267: WARNING/MainProcess] CONTEXT ERROR:
+[2026-12-25 11:12:21,268: WARNING/MainProcess]  
+[2026-12-25 11:12:21,271: WARNING/MainProcess] TargetClosedError('Target page, context or browser has been closed')
+[2026-12-25 11:12:22,566: INFO/MainProcess] Task geo_standalone.run_audit[fd733a30-b49f-4836-87b4-7d05fd8db645] succeeded in 1.4380000000237487s: 'e9a0a1af-08eb-4b0a-b2cf-06a714d7b0f6'
+[2026-12-25 12:39:38,985: INFO/MainProcess] sync with celery@crawl1DESKTOP-85NG8U4
+[2026-12-25 13:01:28,432: WARNING/MainProcess] Substantial drift from celery@crawl1DESKTOP-85NG8U4 may mean clocks are out of sync.  Current drift is 68 seconds.  [orig: 2026-12-25 13:01:28.424535 recv: 2026-12-25 13:00:20.936815]
+[2026-12-25 13:43:53,778: INFO/MainProcess] missed heartbeat from celery@crawl1DESKTOP-85NG8U4

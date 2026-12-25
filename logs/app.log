@@ -76419,3 +76419,13 @@ Call log:
 2026-12-24T18:13:10 | ERROR | app | Browser context/page failed: TargetClosedError('Target page, context or browser has been closed')
 2026-12-24T18:13:14 | ERROR | app | Browser context/page failed: TargetClosedError('Target page, context or browser has been closed')
 2026-12-24T18:13:17 | ERROR | app | Browser context/page failed: TargetClosedError('Target page, context or browser has been closed')
+2026-12-25T11:09:37 | INFO | app | Worker process initialized with persistent background event loop (pid=436)
+2026-12-25T11:09:37 | INFO | app | Celery broker pre-warm started in background
+2026-12-25T11:09:52 | INFO | app | Worker process initialized with persistent background event loop (pid=11876)
+2026-12-25T11:12:21 | ERROR | app | Browser context/page failed: TargetClosedError('Target page, context or browser has been closed')
+2026-12-25T12:39:24 | INFO | app | Celery broker pre-warm started in background
+2026-12-25T12:39:38 | INFO | app | Worker process initialized with persistent background event loop (pid=21292)
+2026-12-25T12:58:09 | INFO | app | Celery broker pre-warm started in background
+2026-12-25T12:58:26 | INFO | app | Celery broker pre-warm started in background
+2026-12-25T13:45:57 | INFO | app | Celery broker pre-warm started in background
+2026-12-25T13:46:39 | INFO | app | Celery broker pre-warm started in background

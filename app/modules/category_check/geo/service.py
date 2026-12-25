@@ -45,7 +45,7 @@ MAX_PAGES = 500
 SEMANTIC_REVIEW_PAGE_LIMIT = 10
 DATAFORSEO_SCRAPER_ENDPOINT = (
     "https://api.dataforseo.com/v3/ai_optimization/"
-    "chat_gpt/llm_scraper/live/advanced"
+    "llm_mentions/search_mentions/live"
 )
 
 
@@ -501,7 +501,7 @@ def _run_dataforseo_visibility(
     if not settings.GEO_DATAFORSEO_ENABLED:
         return {
             "status": "disabled",
-            "provider": "DataForSEO ChatGPT LLM Scraper",
+            "provider": "DataForSEO LLM Mentions",
             "reason": "Set GEO_DATAFORSEO_ENABLED=true to permit paid visibility calls.",
             "queries": [{"query": query, "status": "not_requested"} for query in queries],
             "queries_cited_domain": 0,
@@ -510,7 +510,7 @@ def _run_dataforseo_visibility(
     if not settings.DATAFORSEO_LOGIN or not settings.DATAFORSEO_PASSWORD:
         return {
             "status": "failed",
-            "provider": "DataForSEO ChatGPT LLM Scraper",
+            "provider": "DataForSEO LLM Mentions",
             "error": "DataForSEO credentials are not configured.",
             "queries": [],
             "queries_cited_domain": 0,
@@ -519,7 +519,7 @@ def _run_dataforseo_visibility(
     if not queries:
         return {
             "status": "skipped",
-            "provider": "DataForSEO ChatGPT LLM Scraper",
+            "provider": "DataForSEO LLM Mentions",
             "reason": "No visibility queries could be derived from crawled page content.",
             "queries": [],
             "queries_cited_domain": 0,
@@ -549,10 +549,18 @@ def _run_dataforseo_visibility(
                     DATAFORSEO_SCRAPER_ENDPOINT,
                     json=[
                         {
-                            "keyword": query,
                             "location_code": location_code,
                             "language_code": language_code,
-                            "force_web_search": True,
+                            "platform": "chat_gpt",
+                            "target": [
+                                {
+                                    "keyword": query,
+                                    "search_filter": "include",
+                                    "search_scope": ["question", "answer"],
+                                    "match_type": "word_match",
+                                }
+                            ],
+                            "limit": 10,
                         }
                     ],
                 )
@@ -585,8 +593,22 @@ def _run_dataforseo_visibility(
                 ):
                     raise ValueError("DataForSEO returned an invalid result")
                 result = raw_results[0]
-                sources = result.get("sources")
-                sources = sources if isinstance(sources, list) else []
+                items = result.get("items")
+                items = items if isinstance(items, list) else []
+                # Aggregate sources across all returned mentions for this query.
+                all_sources = []
+                answer_parts = []
+                for item in items:
+                    if not isinstance(item, dict):
+                        continue
+                    answer = item.get("answer") or item.get("markdown") or ""
+                    if isinstance(answer, str) and answer:
+                        answer_parts.append(answer)
+                    sources = item.get("sources")
+                    sources = sources if isinstance(sources, list) else []
+                    for source in sources:
+                        if isinstance(source, dict):
+                            all_sources.append(source)
                 clean_sources = [
                     {
                         "title": str(source.get("title") or "")[:300],
@@ -594,8 +616,7 @@ def _run_dataforseo_visibility(
                         "url": str(source.get("url") or "")[:2048],
                         "snippet": str(source.get("snippet") or "")[:500],
                     }
-                    for source in sources[:20]
-                    if isinstance(source, dict)
+                    for source in all_sources[:20]
                 ]
                 site_cited = any(
                     _domain_matches(source.get("domain"), domain)
@@ -608,9 +629,9 @@ def _run_dataforseo_visibility(
                         "query": query,
                         "status": "completed",
                         "site_cited": site_cited,
-                        "answer_excerpt": str(result.get("markdown") or "")[:4000],
+                        "answer_excerpt": "\n".join(answer_parts)[:4000],
                         "sources": clean_sources,
-                        "model": result.get("model"),
+                        "model": result.get("model") or "chat_gpt",
                         "checked_at": result.get("datetime"),
                         "cost_usd": task_cost,
                     }
@@ -650,7 +671,7 @@ def _run_dataforseo_visibility(
             if completed
             else "failed"
         ),
-        "provider": "DataForSEO ChatGPT LLM Scraper",
+        "provider": "DataForSEO LLM Mentions",
         "location_code": location_code,
         "language_code": language_code,
         "queries": results,

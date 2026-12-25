@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 
 import pytest
 
@@ -853,8 +854,9 @@ def test_content_depth_absent_preserves_existing_score():
 # Phase 4: content duplicate detection
 # ---------------------------------------------------------------------------
 
-def _dup_page(url, excerpt, canonical=None, word_count=900):
-    f = _features(url=url, excerpt=excerpt, word_count=word_count)
+def _dup_page(url, text, canonical=None, word_count=900):
+    f = _features(url=url, excerpt=text[:1800], word_count=word_count)
+    f["visible_text"] = text
     if canonical is not None:
         f["canonical"] = canonical
     return {
@@ -887,6 +889,68 @@ def test_detect_exact_duplicates_group_together():
     assert pages[1]["duplicate_of"] == "https://example.com/a"
     assert pages[1]["duplicate_group_id"] == g["group_id"]
     assert pages[0]["content_hash"] == pages[1]["content_hash"] == pages[2]["content_hash"]
+
+
+def test_content_fingerprint_uses_ordered_tokens_and_is_stable():
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    text = "The quick brown fox jumps over the lazy dog. " * 20
+    expected = hashlib.sha256(" ".join(gcs._normalized_tokens(text)).encode("utf-8")).hexdigest()
+    assert gcs._content_fingerprint(text) == expected
+    script = (
+        "import sys; sys.path.insert(0, sys.argv[1]);"
+        "from app.modules.category_check.geo.geo_check_service import _content_fingerprint;"
+        "print(_content_fingerprint(sys.argv[2]))"
+    )
+    root = str(Path(__file__).resolve().parents[5])
+    h0 = subprocess.run(
+        [sys.executable, "-c", script, root, text],
+        capture_output=True, text=True, check=True,
+        env={**os.environ, "PYTHONHASHSEED": "0"},
+    ).stdout.strip()
+    hr = subprocess.run(
+        [sys.executable, "-c", script, root, text],
+        capture_output=True, text=True, check=True,
+        env={**os.environ, "PYTHONHASHSEED": "random"},
+    ).stdout.strip()
+    assert h0 == hr == expected
+
+
+def test_duplicates_use_full_visible_text_not_truncated_excerpt():
+    shared_prefix = "Shared header and hero block. " * 80
+    a_tail = " ".join(f"alpha{i}" for i in range(400))
+    b_tail = " ".join(f"beta{i}" for i in range(400))
+    a = shared_prefix + a_tail
+    b = shared_prefix + b_tail
+    assert a[:1800] == b[:1800]
+    pages = [_dup_page("https://example.com/a", a), _dup_page("https://example.com/b", b)]
+    groups = gcs._detect_content_duplicates(pages)
+    assert groups == []
+    assert pages[0]["content_hash"] != pages[1]["content_hash"]
+
+
+def test_extract_features_uses_full_text_for_duplicate_detection():
+    shared_prefix = "Shared header and hero block. " * 80
+    a_tail = " ".join(f"alpha{i}" for i in range(400))
+    b_tail = " ".join(f"beta{i}" for i in range(400))
+    fa = gcs.extract_page_features(
+        f"<html><body><header>{shared_prefix}</header><main>{a_tail}</main></body></html>",
+        "https://example.com/a",
+    )
+    fb = gcs.extract_page_features(
+        f"<html><body><header>{shared_prefix}</header><main>{b_tail}</main></body></html>",
+        "https://example.com/b",
+    )
+    assert fa["excerpt"] == fb["excerpt"]
+    assert fa["visible_text"] != fb["visible_text"]
+    pages = [
+        {"url": "https://example.com/a", "features": fa, "skipped": False},
+        {"url": "https://example.com/b", "features": fb, "skipped": False},
+    ]
+    assert gcs._detect_content_duplicates(pages) == []
 
 
 def test_detect_near_duplicates_by_word_overlap():
