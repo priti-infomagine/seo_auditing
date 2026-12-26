@@ -330,3 +330,4 @@
 [2026-12-25 12:39:38,985: INFO/MainProcess] sync with celery@crawl1DESKTOP-85NG8U4
 [2026-12-25 13:01:28,432: WARNING/MainProcess] Substantial drift from celery@crawl1DESKTOP-85NG8U4 may mean clocks are out of sync.  Current drift is 68 seconds.  [orig: 2026-12-25 13:01:28.424535 recv: 2026-12-25 13:00:20.936815]
 [2026-12-25 13:43:53,778: INFO/MainProcess] missed heartbeat from celery@crawl1DESKTOP-85NG8U4
+[2026-12-25 18:35:17,613: INFO/MainProcess] missed heartbeat from celery@crawl1DESKTOP-85NG8U4
