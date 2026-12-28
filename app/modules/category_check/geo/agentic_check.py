@@ -783,13 +783,13 @@ def evaluate_llms_txt(status: Optional[int], content: Optional[str], *,
 #   (the only line terminators the separator class holds), is the same test as
 #   ``[^\S\r\n]+.``.
 # - Link: see ``_llms_has_markdown_link``.
-_JS_WS = "\t\n\v\f\r    -     　﻿"
-_JS_WS_NO_CRLF = "\t\v\f    -     　﻿"
+_JS_WS = "\t\n\v\f\r    -   　﻿"
+_JS_WS_NO_CRLF = "\t\v\f    -   　﻿"
 _JS_WS_NO_LINE_END = "\t\v\f    -   　﻿"
-_JS_LINE_END = "\n\r  "
+_JS_LINE_END = "\n\r"
 _LLMS_LH_H1 = re.compile(
     rf"(?:\A|(?<=[{_JS_LINE_END}]))[{_JS_WS_NO_LINE_END}]*#[{_JS_WS_NO_CRLF}]"
-    rf"[  ]*[^{_JS_LINE_END}]")
+    rf"[]*[^{_JS_LINE_END}]")
 _LLMS_LH_LINK_HEAD = re.compile(r"\[[^\[\]\r\n]+\]\((?=[^)\r\n])")
 _LLMS_LH_LINK_STOP = re.compile(r"[)\r\n]")
 _LLMS_LH_SUMMARY = re.compile(r"^[^\S\n]*>\s+\S", re.M)

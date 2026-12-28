@@ -76429,3 +76429,986 @@ Call log:
 2026-12-25T12:58:26 | INFO | app | Celery broker pre-warm started in background
 2026-12-25T13:45:57 | INFO | app | Celery broker pre-warm started in background
 2026-12-25T13:46:39 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T11:14:05 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 36, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T11:14:05 | WARNING | app | SSRF rejected redirect for https://example.com/from (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): SSRF protection: host '10.0.0.1' resolves to blocked address '10.0.0.1'
+2026-12-28T11:14:05 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 36, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T11:14:05 | ERROR | app | Unexpected error fetching https://example.com/p (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 36, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T11:14:05 | ERROR | app | Unexpected error fetching https://example.com/p (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 36, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T11:16:10 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 36, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T11:16:10 | WARNING | app | SSRF rejected redirect for https://example.com/from (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): SSRF protection: host '10.0.0.1' resolves to blocked address '10.0.0.1'
+2026-12-28T11:16:10 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 36, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T11:16:10 | ERROR | app | Unexpected error fetching https://example.com/p (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 36, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T11:16:10 | ERROR | app | Unexpected error fetching https://example.com/p (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 36, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T11:19:38 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 36, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T11:19:38 | WARNING | app | SSRF rejected redirect for https://example.com/from (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): SSRF protection: host '10.0.0.1' resolves to blocked address '10.0.0.1'
+2026-12-28T11:19:38 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 36, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T11:19:38 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): timed out
+2026-12-28T11:19:38 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36): timed out
+2026-12-28T11:20:17 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 36, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T11:20:17 | WARNING | app | SSRF rejected redirect for https://example.com/from (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): SSRF protection: host '10.0.0.1' resolves to blocked address '10.0.0.1'
+2026-12-28T11:20:17 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 36, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T11:20:17 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): timed out
+2026-12-28T11:20:17 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36): timed out
+2026-12-28T11:22:22 | ERROR | app | Render failed for http://127.0.0.1:62853/overflow
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\render.py", line 416, in render_page
+    rendered.dom_nodes_inspected = int(extracted.get("dom_nodes_inspected", 0))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'RenderedPage' object has no attribute 'dom_nodes_inspected'
+2026-12-28T11:22:24 | ERROR | app | Render failed for http://127.0.0.1:56849/targets
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\render.py", line 352, in render_page
+    context = await browser.new_context(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\async_api\_generated.py", line 16162, in new_context
+    await self._impl_obj.new_context(
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_browser.py", line 174, in new_context
+    channel = await self._channel.send("newContext", None, params)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+AttributeError: Browser.new_context: 'NoneType' object has no attribute 'send'
+2026-12-28T11:22:26 | ERROR | app | Render failed for http://127.0.0.1:56852/inline
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\render.py", line 352, in render_page
+    context = await browser.new_context(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\async_api\_generated.py", line 16162, in new_context
+    await self._impl_obj.new_context(
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_browser.py", line 174, in new_context
+    channel = await self._channel.send("newContext", None, params)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+AttributeError: Browser.new_context: 'NoneType' object has no attribute 'send'
+2026-12-28T11:22:27 | ERROR | app | Render failed for http://127.0.0.1:56855/small
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\render.py", line 352, in render_page
+    context = await browser.new_context(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\async_api\_generated.py", line 16162, in new_context
+    await self._impl_obj.new_context(
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_browser.py", line 174, in new_context
+    channel = await self._channel.send("newContext", None, params)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+AttributeError: Browser.new_context: 'NoneType' object has no attribute 'send'
+2026-12-28T11:22:29 | ERROR | app | Render failed for http://127.0.0.1:56858/jsvp
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\render.py", line 352, in render_page
+    context = await browser.new_context(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\async_api\_generated.py", line 16162, in new_context
+    await self._impl_obj.new_context(
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_browser.py", line 174, in new_context
+    channel = await self._channel.send("newContext", None, params)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+AttributeError: Browser.new_context: 'NoneType' object has no attribute 'send'
+2026-12-28T11:22:30 | ERROR | app | Render failed for http://127.0.0.1:56861/overlay
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\render.py", line 352, in render_page
+    context = await browser.new_context(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\async_api\_generated.py", line 16162, in new_context
+    await self._impl_obj.new_context(
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_browser.py", line 174, in new_context
+    channel = await self._channel.send("newContext", None, params)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+AttributeError: Browser.new_context: 'NoneType' object has no attribute 'send'
+2026-12-28T11:23:29 | ERROR | app | Render failed for http://127.0.0.1:52447/overflow
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\render.py", line 416, in render_page
+    rendered.dom_nodes_inspected = int(extracted.get("dom_nodes_inspected", 0))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'RenderedPage' object has no attribute 'dom_nodes_inspected'
+2026-12-28T11:23:31 | ERROR | app | Render failed for http://127.0.0.1:56453/targets
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\render.py", line 352, in render_page
+    context = await browser.new_context(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\async_api\_generated.py", line 16162, in new_context
+    await self._impl_obj.new_context(
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_browser.py", line 174, in new_context
+    channel = await self._channel.send("newContext", None, params)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+AttributeError: Browser.new_context: 'NoneType' object has no attribute 'send'
+2026-12-28T11:23:31 | ERROR | app | Render failed for http://127.0.0.1:56456/inline
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\render.py", line 352, in render_page
+    context = await browser.new_context(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\async_api\_generated.py", line 16162, in new_context
+    await self._impl_obj.new_context(
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_browser.py", line 174, in new_context
+    channel = await self._channel.send("newContext", None, params)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+AttributeError: Browser.new_context: 'NoneType' object has no attribute 'send'
+2026-12-28T11:23:32 | ERROR | app | Render failed for http://127.0.0.1:56459/small
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\render.py", line 352, in render_page
+    context = await browser.new_context(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\async_api\_generated.py", line 16162, in new_context
+    await self._impl_obj.new_context(
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_browser.py", line 174, in new_context
+    channel = await self._channel.send("newContext", None, params)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+AttributeError: Browser.new_context: 'NoneType' object has no attribute 'send'
+2026-12-28T11:23:32 | ERROR | app | Render failed for http://127.0.0.1:56462/jsvp
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\render.py", line 352, in render_page
+    context = await browser.new_context(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\async_api\_generated.py", line 16162, in new_context
+    await self._impl_obj.new_context(
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_browser.py", line 174, in new_context
+    channel = await self._channel.send("newContext", None, params)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+AttributeError: Browser.new_context: 'NoneType' object has no attribute 'send'
+2026-12-28T11:23:33 | ERROR | app | Render failed for http://127.0.0.1:56465/overlay
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\render.py", line 352, in render_page
+    context = await browser.new_context(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\async_api\_generated.py", line 16162, in new_context
+    await self._impl_obj.new_context(
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_browser.py", line 174, in new_context
+    channel = await self._channel.send("newContext", None, params)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\playwright\_impl\_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+AttributeError: Browser.new_context: 'NoneType' object has no attribute 'send'
+2026-12-28T11:24:44 | ERROR | app | Render failed for http://127.0.0.1:63120/overflow
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\render.py", line 416, in render_page
+    rendered.dom_nodes_inspected = int(extracted.get("dom_nodes_inspected", 0))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'RenderedPage' object has no attribute 'dom_nodes_inspected'
+2026-12-28T11:24:50 | ERROR | app | Render failed for http://127.0.0.1:53426/targets
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\render.py", line 416, in render_page
+    rendered.dom_nodes_inspected = int(extracted.get("dom_nodes_inspected", 0))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'RenderedPage' object has no attribute 'dom_nodes_inspected'
+2026-12-28T11:24:55 | ERROR | app | Render failed for http://127.0.0.1:53964/inline
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\render.py", line 416, in render_page
+    rendered.dom_nodes_inspected = int(extracted.get("dom_nodes_inspected", 0))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'RenderedPage' object has no attribute 'dom_nodes_inspected'
+2026-12-28T11:25:00 | ERROR | app | Render failed for http://127.0.0.1:52879/small
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\render.py", line 416, in render_page
+    rendered.dom_nodes_inspected = int(extracted.get("dom_nodes_inspected", 0))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'RenderedPage' object has no attribute 'dom_nodes_inspected'
+2026-12-28T11:25:05 | ERROR | app | Render failed for http://127.0.0.1:56958/jsvp
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\render.py", line 416, in render_page
+    rendered.dom_nodes_inspected = int(extracted.get("dom_nodes_inspected", 0))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'RenderedPage' object has no attribute 'dom_nodes_inspected'
+2026-12-28T11:25:10 | ERROR | app | Render failed for http://127.0.0.1:59506/overlay
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\render.py", line 416, in render_page
+    rendered.dom_nodes_inspected = int(extracted.get("dom_nodes_inspected", 0))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'RenderedPage' object has no attribute 'dom_nodes_inspected'
+2026-12-28T11:25:34 | ERROR | app | Render failed for http://127.0.0.1:53106/overflow
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\render.py", line 416, in render_page
+    rendered.dom_nodes_inspected = int(extracted.get("dom_nodes_inspected", 0))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'RenderedPage' object has no attribute 'dom_nodes_inspected'
+2026-12-28T11:29:52 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit3: (sqlalchemy.dialects.postgresql.asyncpg.ProgrammingError) <class 'asyncpg.exceptions.UndefinedTableError'>: relation "mobile_audit_checks" does not exist
+[SQL: SELECT mobile_audit_checks.audit_id AS mobile_audit_checks_audit_id, mobile_audit_checks.start_url AS mobile_audit_checks_start_url, mobile_audit_checks.status AS mobile_audit_checks_status, mobile_audit_checks.total_pages AS mobile_audit_checks_total_pages, mobile_audit_checks.crawled_pages AS mobile_audit_checks_crawled_pages, mobile_audit_checks.pages_failed AS mobile_audit_checks_pages_failed, mobile_audit_checks.rules_passed AS mobile_audit_checks_rules_passed, mobile_audit_checks.rules_failed AS mobile_audit_checks_rules_failed, mobile_audit_checks.pass_percentage AS mobile_audit_checks_pass_percentage, mobile_audit_checks.site_score AS mobile_audit_checks_site_score, mobile_audit_checks.coverage AS mobile_audit_checks_coverage, mobile_audit_checks.started_at AS mobile_audit_checks_started_at, mobile_audit_checks.completed_at AS mobile_audit_checks_completed_at, mobile_audit_checks.report_json AS mobile_audit_checks_report_json, mobile_audit_checks.error_message AS mobile_audit_checks_error_message 
+FROM mobile_audit_checks 
+WHERE mobile_audit_checks.audit_id = $1::VARCHAR]
+[parameters: ('audit3',)]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+2026-12-28T11:29:53 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit4: 'NoneType' object has no attribute 'send'
+2026-12-28T11:30:56 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit3: (sqlalchemy.dialects.postgresql.asyncpg.ProgrammingError) <class 'asyncpg.exceptions.UndefinedTableError'>: relation "mobile_audit_checks" does not exist
+[SQL: SELECT mobile_audit_checks.audit_id AS mobile_audit_checks_audit_id, mobile_audit_checks.start_url AS mobile_audit_checks_start_url, mobile_audit_checks.status AS mobile_audit_checks_status, mobile_audit_checks.total_pages AS mobile_audit_checks_total_pages, mobile_audit_checks.crawled_pages AS mobile_audit_checks_crawled_pages, mobile_audit_checks.pages_failed AS mobile_audit_checks_pages_failed, mobile_audit_checks.rules_passed AS mobile_audit_checks_rules_passed, mobile_audit_checks.rules_failed AS mobile_audit_checks_rules_failed, mobile_audit_checks.pass_percentage AS mobile_audit_checks_pass_percentage, mobile_audit_checks.site_score AS mobile_audit_checks_site_score, mobile_audit_checks.coverage AS mobile_audit_checks_coverage, mobile_audit_checks.started_at AS mobile_audit_checks_started_at, mobile_audit_checks.completed_at AS mobile_audit_checks_completed_at, mobile_audit_checks.report_json AS mobile_audit_checks_report_json, mobile_audit_checks.error_message AS mobile_audit_checks_error_message 
+FROM mobile_audit_checks 
+WHERE mobile_audit_checks.audit_id = $1::VARCHAR]
+[parameters: ('audit3',)]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+2026-12-28T11:30:57 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit4: 'NoneType' object has no attribute 'send'
+2026-12-28T11:32:58 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit_dbg: (sqlalchemy.dialects.postgresql.asyncpg.ProgrammingError) <class 'asyncpg.exceptions.UndefinedTableError'>: relation "mobile_audit_checks" does not exist
+[SQL: SELECT mobile_audit_checks.audit_id AS mobile_audit_checks_audit_id, mobile_audit_checks.start_url AS mobile_audit_checks_start_url, mobile_audit_checks.status AS mobile_audit_checks_status, mobile_audit_checks.total_pages AS mobile_audit_checks_total_pages, mobile_audit_checks.crawled_pages AS mobile_audit_checks_crawled_pages, mobile_audit_checks.pages_failed AS mobile_audit_checks_pages_failed, mobile_audit_checks.rules_passed AS mobile_audit_checks_rules_passed, mobile_audit_checks.rules_failed AS mobile_audit_checks_rules_failed, mobile_audit_checks.pass_percentage AS mobile_audit_checks_pass_percentage, mobile_audit_checks.site_score AS mobile_audit_checks_site_score, mobile_audit_checks.coverage AS mobile_audit_checks_coverage, mobile_audit_checks.started_at AS mobile_audit_checks_started_at, mobile_audit_checks.completed_at AS mobile_audit_checks_completed_at, mobile_audit_checks.report_json AS mobile_audit_checks_report_json, mobile_audit_checks.error_message AS mobile_audit_checks_error_message 
+FROM mobile_audit_checks 
+WHERE mobile_audit_checks.audit_id = $1::VARCHAR]
+[parameters: ('audit_dbg',)]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+2026-12-28T11:33:39 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit3: (sqlalchemy.dialects.postgresql.asyncpg.ProgrammingError) <class 'asyncpg.exceptions.UndefinedTableError'>: relation "mobile_audit_checks" does not exist
+[SQL: SELECT mobile_audit_checks.audit_id AS mobile_audit_checks_audit_id, mobile_audit_checks.start_url AS mobile_audit_checks_start_url, mobile_audit_checks.status AS mobile_audit_checks_status, mobile_audit_checks.total_pages AS mobile_audit_checks_total_pages, mobile_audit_checks.crawled_pages AS mobile_audit_checks_crawled_pages, mobile_audit_checks.pages_failed AS mobile_audit_checks_pages_failed, mobile_audit_checks.rules_passed AS mobile_audit_checks_rules_passed, mobile_audit_checks.rules_failed AS mobile_audit_checks_rules_failed, mobile_audit_checks.pass_percentage AS mobile_audit_checks_pass_percentage, mobile_audit_checks.site_score AS mobile_audit_checks_site_score, mobile_audit_checks.coverage AS mobile_audit_checks_coverage, mobile_audit_checks.started_at AS mobile_audit_checks_started_at, mobile_audit_checks.completed_at AS mobile_audit_checks_completed_at, mobile_audit_checks.report_json AS mobile_audit_checks_report_json, mobile_audit_checks.error_message AS mobile_audit_checks_error_message 
+FROM mobile_audit_checks 
+WHERE mobile_audit_checks.audit_id = $1::VARCHAR]
+[parameters: ('audit3',)]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+2026-12-28T11:33:39 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit4: 'NoneType' object has no attribute 'send'
+2026-12-28T11:34:06 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit3: (sqlalchemy.dialects.postgresql.asyncpg.ProgrammingError) <class 'asyncpg.exceptions.UndefinedTableError'>: relation "mobile_audit_checks" does not exist
+[SQL: SELECT mobile_audit_checks.audit_id AS mobile_audit_checks_audit_id, mobile_audit_checks.start_url AS mobile_audit_checks_start_url, mobile_audit_checks.status AS mobile_audit_checks_status, mobile_audit_checks.total_pages AS mobile_audit_checks_total_pages, mobile_audit_checks.crawled_pages AS mobile_audit_checks_crawled_pages, mobile_audit_checks.pages_failed AS mobile_audit_checks_pages_failed, mobile_audit_checks.rules_passed AS mobile_audit_checks_rules_passed, mobile_audit_checks.rules_failed AS mobile_audit_checks_rules_failed, mobile_audit_checks.pass_percentage AS mobile_audit_checks_pass_percentage, mobile_audit_checks.site_score AS mobile_audit_checks_site_score, mobile_audit_checks.coverage AS mobile_audit_checks_coverage, mobile_audit_checks.started_at AS mobile_audit_checks_started_at, mobile_audit_checks.completed_at AS mobile_audit_checks_completed_at, mobile_audit_checks.report_json AS mobile_audit_checks_report_json, mobile_audit_checks.error_message AS mobile_audit_checks_error_message 
+FROM mobile_audit_checks 
+WHERE mobile_audit_checks.audit_id = $1::VARCHAR]
+[parameters: ('audit3',)]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+2026-12-28T11:34:42 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit3: (sqlalchemy.dialects.postgresql.asyncpg.ProgrammingError) <class 'asyncpg.exceptions.UndefinedTableError'>: relation "mobile_audit_checks" does not exist
+[SQL: SELECT mobile_audit_checks.audit_id AS mobile_audit_checks_audit_id, mobile_audit_checks.start_url AS mobile_audit_checks_start_url, mobile_audit_checks.status AS mobile_audit_checks_status, mobile_audit_checks.total_pages AS mobile_audit_checks_total_pages, mobile_audit_checks.crawled_pages AS mobile_audit_checks_crawled_pages, mobile_audit_checks.pages_failed AS mobile_audit_checks_pages_failed, mobile_audit_checks.rules_passed AS mobile_audit_checks_rules_passed, mobile_audit_checks.rules_failed AS mobile_audit_checks_rules_failed, mobile_audit_checks.pass_percentage AS mobile_audit_checks_pass_percentage, mobile_audit_checks.site_score AS mobile_audit_checks_site_score, mobile_audit_checks.coverage AS mobile_audit_checks_coverage, mobile_audit_checks.started_at AS mobile_audit_checks_started_at, mobile_audit_checks.completed_at AS mobile_audit_checks_completed_at, mobile_audit_checks.report_json AS mobile_audit_checks_report_json, mobile_audit_checks.error_message AS mobile_audit_checks_error_message 
+FROM mobile_audit_checks 
+WHERE mobile_audit_checks.audit_id = $1::VARCHAR]
+[parameters: ('audit3',)]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+2026-12-28T11:34:43 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit4: 'NoneType' object has no attribute 'send'
+2026-12-28T11:35:11 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 36, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T11:35:11 | WARNING | app | SSRF rejected redirect for https://example.com/from (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): SSRF protection: host '10.0.0.1' resolves to blocked address '10.0.0.1'
+2026-12-28T11:35:11 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 36, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T11:35:11 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): timed out
+2026-12-28T11:35:11 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36): timed out
+2026-12-28T11:35:11 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit3: (sqlalchemy.dialects.postgresql.asyncpg.ProgrammingError) <class 'asyncpg.exceptions.UndefinedTableError'>: relation "mobile_audit_checks" does not exist
+[SQL: SELECT mobile_audit_checks.audit_id AS mobile_audit_checks_audit_id, mobile_audit_checks.start_url AS mobile_audit_checks_start_url, mobile_audit_checks.status AS mobile_audit_checks_status, mobile_audit_checks.total_pages AS mobile_audit_checks_total_pages, mobile_audit_checks.crawled_pages AS mobile_audit_checks_crawled_pages, mobile_audit_checks.pages_failed AS mobile_audit_checks_pages_failed, mobile_audit_checks.rules_passed AS mobile_audit_checks_rules_passed, mobile_audit_checks.rules_failed AS mobile_audit_checks_rules_failed, mobile_audit_checks.pass_percentage AS mobile_audit_checks_pass_percentage, mobile_audit_checks.site_score AS mobile_audit_checks_site_score, mobile_audit_checks.coverage AS mobile_audit_checks_coverage, mobile_audit_checks.started_at AS mobile_audit_checks_started_at, mobile_audit_checks.completed_at AS mobile_audit_checks_completed_at, mobile_audit_checks.report_json AS mobile_audit_checks_report_json, mobile_audit_checks.error_message AS mobile_audit_checks_error_message 
+FROM mobile_audit_checks 
+WHERE mobile_audit_checks.audit_id = $1::VARCHAR]
+[parameters: ('audit3',)]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+2026-12-28T11:35:11 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit4: 'NoneType' object has no attribute 'send'
+2026-12-28T11:41:52 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T11:41:52 | WARNING | app | SSRF rejected redirect for https://example.com/from (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): SSRF protection: host '10.0.0.1' resolves to blocked address '10.0.0.1'
+2026-12-28T11:41:52 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T11:41:52 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): timed out
+2026-12-28T11:41:52 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36): timed out
+2026-12-28T11:41:52 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit3: (sqlalchemy.dialects.postgresql.asyncpg.ProgrammingError) <class 'asyncpg.exceptions.UndefinedTableError'>: relation "mobile_audit_checks" does not exist
+[SQL: SELECT mobile_audit_checks.audit_id AS mobile_audit_checks_audit_id, mobile_audit_checks.start_url AS mobile_audit_checks_start_url, mobile_audit_checks.status AS mobile_audit_checks_status, mobile_audit_checks.total_pages AS mobile_audit_checks_total_pages, mobile_audit_checks.crawled_pages AS mobile_audit_checks_crawled_pages, mobile_audit_checks.pages_failed AS mobile_audit_checks_pages_failed, mobile_audit_checks.rules_passed AS mobile_audit_checks_rules_passed, mobile_audit_checks.rules_failed AS mobile_audit_checks_rules_failed, mobile_audit_checks.pass_percentage AS mobile_audit_checks_pass_percentage, mobile_audit_checks.site_score AS mobile_audit_checks_site_score, mobile_audit_checks.coverage AS mobile_audit_checks_coverage, mobile_audit_checks.started_at AS mobile_audit_checks_started_at, mobile_audit_checks.completed_at AS mobile_audit_checks_completed_at, mobile_audit_checks.report_json AS mobile_audit_checks_report_json, mobile_audit_checks.error_message AS mobile_audit_checks_error_message 
+FROM mobile_audit_checks 
+WHERE mobile_audit_checks.audit_id = $1::VARCHAR]
+[parameters: ('audit3',)]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+2026-12-28T11:41:52 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit4: 'NoneType' object has no attribute 'send'
+2026-12-28T12:35:55 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T12:35:55 | WARNING | app | SSRF rejected redirect for https://example.com/from (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): SSRF protection: host '10.0.0.1' resolves to blocked address '10.0.0.1'
+2026-12-28T12:35:55 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T12:35:55 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): timed out
+2026-12-28T12:35:55 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36): timed out
+2026-12-28T12:35:56 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit3: (sqlalchemy.dialects.postgresql.asyncpg.ProgrammingError) <class 'asyncpg.exceptions.UndefinedTableError'>: relation "mobile_audit_checks" does not exist
+[SQL: SELECT mobile_audit_checks.audit_id AS mobile_audit_checks_audit_id, mobile_audit_checks.start_url AS mobile_audit_checks_start_url, mobile_audit_checks.status AS mobile_audit_checks_status, mobile_audit_checks.total_pages AS mobile_audit_checks_total_pages, mobile_audit_checks.crawled_pages AS mobile_audit_checks_crawled_pages, mobile_audit_checks.pages_failed AS mobile_audit_checks_pages_failed, mobile_audit_checks.rules_passed AS mobile_audit_checks_rules_passed, mobile_audit_checks.rules_failed AS mobile_audit_checks_rules_failed, mobile_audit_checks.pass_percentage AS mobile_audit_checks_pass_percentage, mobile_audit_checks.coverage AS mobile_audit_checks_coverage, mobile_audit_checks.started_at AS mobile_audit_checks_started_at, mobile_audit_checks.completed_at AS mobile_audit_checks_completed_at, mobile_audit_checks.report_json AS mobile_audit_checks_report_json, mobile_audit_checks.error_message AS mobile_audit_checks_error_message 
+FROM mobile_audit_checks 
+WHERE mobile_audit_checks.audit_id = $1::VARCHAR]
+[parameters: ('audit3',)]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+2026-12-28T12:35:56 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit4: 'NoneType' object has no attribute 'send'
+2026-12-28T12:36:41 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit3: (sqlalchemy.dialects.postgresql.asyncpg.ProgrammingError) <class 'asyncpg.exceptions.UndefinedTableError'>: relation "mobile_audit_checks" does not exist
+[SQL: SELECT mobile_audit_checks.audit_id AS mobile_audit_checks_audit_id, mobile_audit_checks.start_url AS mobile_audit_checks_start_url, mobile_audit_checks.status AS mobile_audit_checks_status, mobile_audit_checks.total_pages AS mobile_audit_checks_total_pages, mobile_audit_checks.crawled_pages AS mobile_audit_checks_crawled_pages, mobile_audit_checks.pages_failed AS mobile_audit_checks_pages_failed, mobile_audit_checks.rules_passed AS mobile_audit_checks_rules_passed, mobile_audit_checks.rules_failed AS mobile_audit_checks_rules_failed, mobile_audit_checks.pass_percentage AS mobile_audit_checks_pass_percentage, mobile_audit_checks.coverage AS mobile_audit_checks_coverage, mobile_audit_checks.started_at AS mobile_audit_checks_started_at, mobile_audit_checks.completed_at AS mobile_audit_checks_completed_at, mobile_audit_checks.report_json AS mobile_audit_checks_report_json, mobile_audit_checks.error_message AS mobile_audit_checks_error_message 
+FROM mobile_audit_checks 
+WHERE mobile_audit_checks.audit_id = $1::VARCHAR]
+[parameters: ('audit3',)]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+2026-12-28T12:37:49 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T12:37:49 | WARNING | app | SSRF rejected redirect for https://example.com/from (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): SSRF protection: host '10.0.0.1' resolves to blocked address '10.0.0.1'
+2026-12-28T12:37:49 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T12:37:49 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): timed out
+2026-12-28T12:37:49 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36): timed out
+2026-12-28T12:37:49 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit3: (sqlalchemy.dialects.postgresql.asyncpg.ProgrammingError) <class 'asyncpg.exceptions.UndefinedTableError'>: relation "mobile_audit_checks" does not exist
+[SQL: SELECT mobile_audit_checks.audit_id AS mobile_audit_checks_audit_id, mobile_audit_checks.start_url AS mobile_audit_checks_start_url, mobile_audit_checks.status AS mobile_audit_checks_status, mobile_audit_checks.total_pages AS mobile_audit_checks_total_pages, mobile_audit_checks.crawled_pages AS mobile_audit_checks_crawled_pages, mobile_audit_checks.pages_failed AS mobile_audit_checks_pages_failed, mobile_audit_checks.rules_passed AS mobile_audit_checks_rules_passed, mobile_audit_checks.rules_failed AS mobile_audit_checks_rules_failed, mobile_audit_checks.pass_percentage AS mobile_audit_checks_pass_percentage, mobile_audit_checks.coverage AS mobile_audit_checks_coverage, mobile_audit_checks.started_at AS mobile_audit_checks_started_at, mobile_audit_checks.completed_at AS mobile_audit_checks_completed_at, mobile_audit_checks.report_json AS mobile_audit_checks_report_json, mobile_audit_checks.error_message AS mobile_audit_checks_error_message 
+FROM mobile_audit_checks 
+WHERE mobile_audit_checks.audit_id = $1::VARCHAR]
+[parameters: ('audit3',)]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+2026-12-28T12:37:49 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit4: 'NoneType' object has no attribute 'send'
+2026-12-28T14:06:09 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T14:09:55 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T14:10:07 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T14:11:17 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T14:11:27 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T14:19:43 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T14:19:50 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T14:39:18 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T14:39:27 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T14:39:44 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T14:40:00 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T14:44:36 | INFO | app | Worker process initialized with persistent background event loop (pid=20508)
+2026-12-28T14:47:56 | INFO | app | Mobile audit dispatched to Celery: audit_id=9d89c3d2-7aaa-4923-97d5-d2b44bfee761
+2026-12-28T14:47:58 | INFO | app | Mobile audit dispatched to Celery: audit_id=a2dd25d5-502b-4260-8009-ca1b77876798
+2026-12-28T14:50:34 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T14:51:07 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T14:51:07 | WARNING | app | SSRF rejected redirect for https://example.com/from (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): SSRF protection: host '10.0.0.1' resolves to blocked address '10.0.0.1'
+2026-12-28T14:51:07 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T14:51:07 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): timed out
+2026-12-28T14:51:07 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36): timed out
+2026-12-28T14:51:08 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit3: MobileAuditCheck.mark_completed() got an unexpected keyword argument 'site_score'
+2026-12-28T14:51:08 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit4: 'NoneType' object has no attribute 'send'
+2026-12-28T14:51:09 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T14:52:47 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T14:53:06 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T14:53:23 | WARNING | app | Mobile audit Celery dispatch failed for f7a90c29-3105-4e42-864f-b703688ad44e: 'MobileAuditConfig' object has no attribute 'max_pages'; falling back to inline
+2026-12-28T14:54:20 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T14:54:37 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T14:54:40 | INFO | app | Mobile audit dispatched to Celery: audit_id=0a1bae03-ee20-4432-8854-fcdc7e54534d
+2026-12-28T14:55:02 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T14:55:02 | WARNING | app | SSRF rejected redirect for https://example.com/from (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): SSRF protection: host '10.0.0.1' resolves to blocked address '10.0.0.1'
+2026-12-28T14:55:02 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T14:55:02 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): timed out
+2026-12-28T14:55:02 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36): timed out
+2026-12-28T14:55:03 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit3: MobileAuditCheck.mark_completed() got an unexpected keyword argument 'site_score'
+2026-12-28T14:55:03 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit4: 'NoneType' object has no attribute 'send'
+2026-12-28T15:03:27 | INFO | app | Mobile audit dispatched to Celery: audit_id=ce6f0d5d-a356-4e62-a34c-75957c8f59a7
+2026-12-28T15:12:15 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T15:12:41 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T15:13:03 | INFO | app | Mobile audit dispatched to Celery (queue=crawler): audit_id=cc677162-4713-499d-9622-564aede37bb7 url=https://example.com max_pages=1
+2026-12-28T15:13:57 | INFO | app | Mobile audit dispatched to Celery (queue=crawler): audit_id=17e0f7a3-e63c-41c1-b373-fe7d9e93505a url=https://example.com max_pages=1
+2026-12-28T15:15:46 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T15:15:53 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T15:15:53 | WARNING | app | SSRF rejected redirect for https://example.com/from (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): SSRF protection: host '10.0.0.1' resolves to blocked address '10.0.0.1'
+2026-12-28T15:15:53 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T15:15:53 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): timed out
+2026-12-28T15:15:53 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36): timed out
+2026-12-28T15:15:53 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit3: MobileAuditCheck.mark_completed() got an unexpected keyword argument 'site_score'
+2026-12-28T15:15:53 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit4: 'NoneType' object has no attribute 'send'
+2026-12-28T15:17:03 | INFO | app | Worker process initialized with persistent background event loop (pid=12100)
+2026-12-28T15:17:11 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T15:17:26 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T15:17:26 | WARNING | app | SSRF rejected redirect for https://example.com/from (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): SSRF protection: host '10.0.0.1' resolves to blocked address '10.0.0.1'
+2026-12-28T15:17:26 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T15:17:26 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): timed out
+2026-12-28T15:17:26 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36): timed out
+2026-12-28T15:17:27 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit3: MobileAuditCheck.mark_completed() got an unexpected keyword argument 'site_score'
+2026-12-28T15:17:27 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit4: 'NoneType' object has no attribute 'send'
+2026-12-28T15:17:29 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T15:17:41 | INFO | app | Worker process initialized with persistent background event loop (pid=22680)
+2026-12-28T15:18:26 | INFO | app | Mobile audit dispatched to Celery (queue=crawler): audit_id=13cbb0b1-c30f-46be-8876-ce3b46ba44a0 url=https://example.com max_pages=1
+2026-12-28T15:19:24 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T15:19:41 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T15:19:52 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T15:20:12 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T15:22:09 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T15:23:12 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T15:23:39 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T15:23:55 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T15:23:55 | WARNING | app | SSRF rejected redirect for https://example.com/from (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): SSRF protection: host '10.0.0.1' resolves to blocked address '10.0.0.1'
+2026-12-28T15:23:55 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T15:23:55 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): timed out
+2026-12-28T15:23:55 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36): timed out
+2026-12-28T15:23:55 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit3: MobileAuditCheck.mark_completed() got an unexpected keyword argument 'site_score'
+2026-12-28T15:23:55 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit4: 'NoneType' object has no attribute 'send'
+2026-12-28T15:26:43 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T15:26:43 | WARNING | app | SSRF rejected redirect for https://example.com/from (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): SSRF protection: host '10.0.0.1' resolves to blocked address '10.0.0.1'
+2026-12-28T15:26:43 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T15:26:43 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): timed out
+2026-12-28T15:26:43 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36): timed out
+2026-12-28T15:26:43 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=audit1 url=https://example.com/p index=0 total=1
+2026-12-28T15:26:43 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=audit1 url=https://example.com/p stage=static rules=11
+2026-12-28T15:26:43 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=audit2 url=https://example.com/p index=0 total=1
+2026-12-28T15:26:43 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=audit2 url=https://example.com/p stage=static rules=11
+2026-12-28T15:26:43 | INFO | app | [mobile.pipeline.render_page] start audit_id=audit2 url=https://example.com/p page_id=audit2:https://example.com/p
+2026-12-28T15:26:43 | INFO | app | [mobile.pipeline.render_page] done audit_id=audit2 url=https://example.com/p stage=rendered rules=11
+2026-12-28T15:26:43 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=audit3 url=https://example.com/p index=0 total=1
+2026-12-28T15:26:43 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=audit3 url=https://example.com/p stage=static rules=11
+2026-12-28T15:26:43 | INFO | app | [mobile.pipeline.render_page] start audit_id=audit3 url=https://example.com/p page_id=audit3:https://example.com/p
+2026-12-28T15:26:43 | INFO | app | [mobile.pipeline.render_page] done audit_id=audit3 url=https://example.com/p stage=rendered rules=11
+2026-12-28T15:26:43 | INFO | app | [mobile.pipeline.finalize_audit] start audit_id=audit3
+2026-12-28T15:26:43 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit3: MobileAuditCheck.mark_completed() got an unexpected keyword argument 'site_score'
+2026-12-28T15:26:43 | INFO | app | [mobile.pipeline.finalize_audit] done audit_id=audit3 status=completed rules_passed=22 rules_failed=0 coverage=0.00
+2026-12-28T15:26:43 | INFO | app | [mobile.pipeline.finalize_audit] start audit_id=audit3
+2026-12-28T15:26:43 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=audit4 url=https://example.com/p index=0 total=1
+2026-12-28T15:26:43 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=audit4 url=https://example.com/p stage=static rules=11
+2026-12-28T15:26:43 | INFO | app | [mobile.pipeline.render_page] start audit_id=audit4 url=https://example.com/p page_id=audit4:https://example.com/p
+2026-12-28T15:26:43 | INFO | app | [mobile.pipeline.render_page] done audit_id=audit4 url=https://example.com/p stage=rendered rules=11
+2026-12-28T15:26:43 | INFO | app | [mobile.pipeline.finalize_audit] start audit_id=audit4
+2026-12-28T15:26:43 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit4: 'NoneType' object has no attribute 'send'
+2026-12-28T15:26:43 | INFO | app | [mobile.pipeline.finalize_audit] done audit_id=audit4 status=completed rules_passed=22 rules_failed=0 coverage=0.00
+2026-12-28T15:38:33 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T15:38:33 | WARNING | app | SSRF rejected redirect for https://example.com/from (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): SSRF protection: host '10.0.0.1' resolves to blocked address '10.0.0.1'
+2026-12-28T15:38:33 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T15:38:33 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): timed out
+2026-12-28T15:38:33 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36): timed out
+2026-12-28T15:38:33 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=audit1 url=https://example.com/p index=0 total=1
+2026-12-28T15:38:33 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=audit1 url=https://example.com/p stage=static rules=11
+2026-12-28T15:38:33 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=audit2 url=https://example.com/p index=0 total=1
+2026-12-28T15:38:33 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=audit2 url=https://example.com/p stage=static rules=11
+2026-12-28T15:38:33 | INFO | app | [mobile.pipeline.render_page] start audit_id=audit2 url=https://example.com/p page_id=audit2:https://example.com/p
+2026-12-28T15:38:33 | INFO | app | [mobile.pipeline.render_page] done audit_id=audit2 url=https://example.com/p stage=rendered rules=11
+2026-12-28T15:38:33 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=audit3 url=https://example.com/p index=0 total=1
+2026-12-28T15:38:33 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=audit3 url=https://example.com/p stage=static rules=11
+2026-12-28T15:38:33 | INFO | app | [mobile.pipeline.render_page] start audit_id=audit3 url=https://example.com/p page_id=audit3:https://example.com/p
+2026-12-28T15:38:33 | INFO | app | [mobile.pipeline.render_page] done audit_id=audit3 url=https://example.com/p stage=rendered rules=11
+2026-12-28T15:38:33 | INFO | app | [mobile.pipeline.finalize_audit] start audit_id=audit3
+2026-12-28T15:38:33 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit3: MobileAuditCheck.mark_completed() got an unexpected keyword argument 'site_score'
+2026-12-28T15:38:33 | INFO | app | [mobile.pipeline.finalize_audit] done audit_id=audit3 status=completed rules_passed=22 rules_failed=0 coverage=0.00
+2026-12-28T15:38:33 | INFO | app | [mobile.pipeline.finalize_audit] start audit_id=audit3
+2026-12-28T15:38:33 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=audit4 url=https://example.com/p index=0 total=1
+2026-12-28T15:38:33 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=audit4 url=https://example.com/p stage=static rules=11
+2026-12-28T15:38:33 | INFO | app | [mobile.pipeline.render_page] start audit_id=audit4 url=https://example.com/p page_id=audit4:https://example.com/p
+2026-12-28T15:38:33 | INFO | app | [mobile.pipeline.render_page] done audit_id=audit4 url=https://example.com/p stage=rendered rules=11
+2026-12-28T15:38:33 | INFO | app | [mobile.pipeline.finalize_audit] start audit_id=audit4
+2026-12-28T15:38:33 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit4: 'NoneType' object has no attribute 'send'
+2026-12-28T15:38:33 | INFO | app | [mobile.pipeline.finalize_audit] done audit_id=audit4 status=completed rules_passed=22 rules_failed=0 coverage=0.00
+2026-12-28T15:39:21 | INFO | app | Mobile audit dispatched to Celery (queue=crawler): audit_id=b7ec1ed5-44a7-445d-8c51-4d56ac0f5eda url=https://example.com max_pages=1
+2026-12-28T15:53:42 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T15:53:42 | WARNING | app | SSRF rejected redirect for https://example.com/from (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): SSRF protection: host '10.0.0.1' resolves to blocked address '10.0.0.1'
+2026-12-28T15:53:42 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T15:53:42 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): timed out
+2026-12-28T15:53:42 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36): timed out
+2026-12-28T15:53:42 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=audit1 url=https://example.com/p index=0 total=1
+2026-12-28T15:53:43 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=audit1 url=https://example.com/p stage=static rules=11
+2026-12-28T15:53:43 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=audit2 url=https://example.com/p index=0 total=1
+2026-12-28T15:53:43 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=audit2 url=https://example.com/p stage=static rules=11
+2026-12-28T15:53:43 | INFO | app | [mobile.pipeline.render_page] start audit_id=audit2 url=https://example.com/p page_id=audit2:https://example.com/p
+2026-12-28T15:53:43 | INFO | app | [mobile.pipeline.render_page] done audit_id=audit2 url=https://example.com/p stage=rendered rules=11
+2026-12-28T15:53:43 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=audit3 url=https://example.com/p index=0 total=1
+2026-12-28T15:53:43 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=audit3 url=https://example.com/p stage=static rules=11
+2026-12-28T15:53:43 | INFO | app | [mobile.pipeline.render_page] start audit_id=audit3 url=https://example.com/p page_id=audit3:https://example.com/p
+2026-12-28T15:53:43 | INFO | app | [mobile.pipeline.render_page] done audit_id=audit3 url=https://example.com/p stage=rendered rules=11
+2026-12-28T15:53:43 | INFO | app | [mobile.pipeline.finalize_audit] start audit_id=audit3
+2026-12-28T15:53:43 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit3: MobileAuditCheck.mark_completed() got an unexpected keyword argument 'site_score'
+2026-12-28T15:53:43 | INFO | app | [mobile.pipeline.finalize_audit] done audit_id=audit3 status=completed rules_passed=22 rules_failed=0 coverage=0.00
+2026-12-28T15:53:43 | INFO | app | [mobile.pipeline.finalize_audit] start audit_id=audit3
+2026-12-28T15:53:43 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=audit4 url=https://example.com/p index=0 total=1
+2026-12-28T15:53:43 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=audit4 url=https://example.com/p stage=static rules=11
+2026-12-28T15:53:43 | INFO | app | [mobile.pipeline.render_page] start audit_id=audit4 url=https://example.com/p page_id=audit4:https://example.com/p
+2026-12-28T15:53:43 | INFO | app | [mobile.pipeline.render_page] done audit_id=audit4 url=https://example.com/p stage=rendered rules=11
+2026-12-28T15:53:43 | INFO | app | [mobile.pipeline.finalize_audit] start audit_id=audit4
+2026-12-28T15:53:43 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit4: 'NoneType' object has no attribute 'send'
+2026-12-28T15:53:43 | INFO | app | [mobile.pipeline.finalize_audit] done audit_id=audit4 status=completed rules_passed=22 rules_failed=0 coverage=0.00
+2026-12-28T15:54:37 | INFO | app | Mobile audit dispatched to Celery (queue=crawler): audit_id=db5692a0-9ab7-43a2-815e-049b3ee6c294 url=https://example.com max_pages=1
+2026-12-28T15:55:53 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T15:55:53 | WARNING | app | SSRF rejected redirect for https://example.com/from (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): SSRF protection: host '10.0.0.1' resolves to blocked address '10.0.0.1'
+2026-12-28T15:55:53 | ERROR | app | Unexpected error fetching https://example.com/from (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36)
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 93, in _fetch_one
+    response, hops = await self._follow_redirects(client, validated, user_agent)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\collectors\http.py", line 149, in _follow_redirects
+    response = await client.get(
+               ^^^^^^^^^^^^^^^^^
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\mobile\tests\test_collectors.py", line 35, in get
+    return self.responses.pop(0)
+           ^^^^^^^^^^^^^^^^^^^^^
+IndexError: pop from empty list
+2026-12-28T15:55:53 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36): timed out
+2026-12-28T15:55:53 | WARNING | app | Fetch timed out for https://example.com/p (Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36): timed out
+2026-12-28T15:55:53 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=audit1 url=https://example.com/p index=0 total=1
+2026-12-28T15:55:53 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=audit1 url=https://example.com/p stage=static rules=11
+2026-12-28T15:55:53 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=audit2 url=https://example.com/p index=0 total=1
+2026-12-28T15:55:53 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=audit2 url=https://example.com/p stage=static rules=11
+2026-12-28T15:55:53 | INFO | app | [mobile.pipeline.render_page] start audit_id=audit2 url=https://example.com/p page_id=audit2:https://example.com/p
+2026-12-28T15:55:53 | INFO | app | [mobile.pipeline.render_page] done audit_id=audit2 url=https://example.com/p stage=rendered rules=11
+2026-12-28T15:55:53 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=audit3 url=https://example.com/p index=0 total=1
+2026-12-28T15:55:53 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=audit3 url=https://example.com/p stage=static rules=11
+2026-12-28T15:55:53 | INFO | app | [mobile.pipeline.render_page] start audit_id=audit3 url=https://example.com/p page_id=audit3:https://example.com/p
+2026-12-28T15:55:53 | INFO | app | [mobile.pipeline.render_page] done audit_id=audit3 url=https://example.com/p stage=rendered rules=11
+2026-12-28T15:55:53 | INFO | app | [mobile.pipeline.finalize_audit] start audit_id=audit3
+2026-12-28T15:55:54 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit3: MobileAuditCheck.mark_completed() got an unexpected keyword argument 'site_score'
+2026-12-28T15:55:54 | INFO | app | [mobile.pipeline.finalize_audit] done audit_id=audit3 status=completed rules_passed=22 rules_failed=0 coverage=0.00
+2026-12-28T15:55:54 | INFO | app | [mobile.pipeline.finalize_audit] start audit_id=audit3
+2026-12-28T15:55:54 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=audit4 url=https://example.com/p index=0 total=1
+2026-12-28T15:55:54 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=audit4 url=https://example.com/p stage=static rules=11
+2026-12-28T15:55:54 | INFO | app | [mobile.pipeline.render_page] start audit_id=audit4 url=https://example.com/p page_id=audit4:https://example.com/p
+2026-12-28T15:55:54 | INFO | app | [mobile.pipeline.render_page] done audit_id=audit4 url=https://example.com/p stage=rendered rules=11
+2026-12-28T15:55:54 | INFO | app | [mobile.pipeline.finalize_audit] start audit_id=audit4
+2026-12-28T15:55:54 | ERROR | app | Mobile WriteBehindStore: DB flush failed for audit4: 'NoneType' object has no attribute 'send'
+2026-12-28T15:55:54 | INFO | app | [mobile.pipeline.finalize_audit] done audit_id=audit4 status=completed rules_passed=22 rules_failed=0 coverage=0.00
+2026-12-28T15:56:58 | INFO | app | Mobile audit dispatched to Celery (queue=crawler): audit_id=ddbb0116-3e9a-46ae-b103-2d76ef1fa6b1 url=https://example.com max_pages=1
+2026-12-28T16:01:22 | INFO | app | Celery broker pre-warm started in background
+2026-12-28T16:44:40 | INFO | app | Worker process initialized with persistent background event loop (pid=17952)
+2026-12-28T16:44:48 | INFO | app | [mobile.run_audit] received audit_id=b7ec1ed5-44a7-445d-8c51-4d56ac0f5eda start_url=https://example.com max_pages=1 page_urls=['https://example.com']
+2026-12-28T16:44:48 | INFO | app | [mobile.run_audit_inline] start audit_id=b7ec1ed5-44a7-445d-8c51-4d56ac0f5eda start_url=https://example.com max_pages=1 page_urls=['https://example.com']
+2026-12-28T16:44:48 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=b7ec1ed5-44a7-445d-8c51-4d56ac0f5eda url=https://example.com index=0 total=1
+2026-12-28T16:44:49 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=b7ec1ed5-44a7-445d-8c51-4d56ac0f5eda url=https://example.com stage=static rules=11
+2026-12-28T16:44:49 | INFO | app | [mobile.pipeline.render_page] start audit_id=b7ec1ed5-44a7-445d-8c51-4d56ac0f5eda url=https://example.com page_id=b7ec1ed5-44a7-445d-8c51-4d56ac0f5eda:https://example.com
+2026-12-28T16:45:05 | INFO | app | [mobile.pipeline.render_page] done audit_id=b7ec1ed5-44a7-445d-8c51-4d56ac0f5eda url=https://example.com stage=rendered rules=11
+2026-12-28T16:45:05 | INFO | app | [mobile.pipeline.finalize_audit] start audit_id=b7ec1ed5-44a7-445d-8c51-4d56ac0f5eda
+2026-12-28T16:45:06 | ERROR | app | Mobile WriteBehindStore: DB flush failed for b7ec1ed5-44a7-445d-8c51-4d56ac0f5eda: MobileAuditCheck.mark_completed() got an unexpected keyword argument 'site_score'
+2026-12-28T16:45:06 | INFO | app | [mobile.pipeline.finalize_audit] done audit_id=b7ec1ed5-44a7-445d-8c51-4d56ac0f5eda status=completed rules_passed=20 rules_failed=2 coverage=0.00
+2026-12-28T16:45:06 | INFO | app | [mobile.run_audit_inline] done audit_id=b7ec1ed5-44a7-445d-8c51-4d56ac0f5eda
+2026-12-28T16:45:06 | INFO | app | [mobile.run_audit] received audit_id=db5692a0-9ab7-43a2-815e-049b3ee6c294 start_url=https://example.com max_pages=1 page_urls=['https://example.com']
+2026-12-28T16:45:06 | INFO | app | [mobile.run_audit_inline] start audit_id=db5692a0-9ab7-43a2-815e-049b3ee6c294 start_url=https://example.com max_pages=1 page_urls=['https://example.com']
+2026-12-28T16:45:06 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=db5692a0-9ab7-43a2-815e-049b3ee6c294 url=https://example.com index=0 total=1
+2026-12-28T16:45:07 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=db5692a0-9ab7-43a2-815e-049b3ee6c294 url=https://example.com stage=static rules=11
+2026-12-28T16:45:07 | INFO | app | [mobile.pipeline.render_page] start audit_id=db5692a0-9ab7-43a2-815e-049b3ee6c294 url=https://example.com page_id=db5692a0-9ab7-43a2-815e-049b3ee6c294:https://example.com
+2026-12-28T16:45:12 | INFO | app | [mobile.pipeline.render_page] done audit_id=db5692a0-9ab7-43a2-815e-049b3ee6c294 url=https://example.com stage=rendered rules=11
+2026-12-28T16:45:12 | INFO | app | [mobile.pipeline.finalize_audit] start audit_id=db5692a0-9ab7-43a2-815e-049b3ee6c294
+2026-12-28T16:45:12 | ERROR | app | Mobile WriteBehindStore: DB flush failed for db5692a0-9ab7-43a2-815e-049b3ee6c294: MobileAuditCheck.mark_completed() got an unexpected keyword argument 'site_score'
+2026-12-28T16:45:12 | INFO | app | [mobile.pipeline.finalize_audit] done audit_id=db5692a0-9ab7-43a2-815e-049b3ee6c294 status=completed rules_passed=20 rules_failed=2 coverage=0.00
+2026-12-28T16:45:12 | INFO | app | [mobile.run_audit_inline] done audit_id=db5692a0-9ab7-43a2-815e-049b3ee6c294
+2026-12-28T16:45:12 | INFO | app | [mobile.run_audit] received audit_id=ddbb0116-3e9a-46ae-b103-2d76ef1fa6b1 start_url=https://example.com max_pages=1 page_urls=['https://example.com']
+2026-12-28T16:45:12 | INFO | app | [mobile.run_audit_inline] start audit_id=ddbb0116-3e9a-46ae-b103-2d76ef1fa6b1 start_url=https://example.com max_pages=1 page_urls=['https://example.com']
+2026-12-28T16:45:12 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=ddbb0116-3e9a-46ae-b103-2d76ef1fa6b1 url=https://example.com index=0 total=1
+2026-12-28T16:45:13 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=ddbb0116-3e9a-46ae-b103-2d76ef1fa6b1 url=https://example.com stage=static rules=11
+2026-12-28T16:45:13 | INFO | app | [mobile.pipeline.render_page] start audit_id=ddbb0116-3e9a-46ae-b103-2d76ef1fa6b1 url=https://example.com page_id=ddbb0116-3e9a-46ae-b103-2d76ef1fa6b1:https://example.com
+2026-12-28T16:45:17 | INFO | app | [mobile.pipeline.render_page] done audit_id=ddbb0116-3e9a-46ae-b103-2d76ef1fa6b1 url=https://example.com stage=rendered rules=11
+2026-12-28T16:45:17 | INFO | app | [mobile.pipeline.finalize_audit] start audit_id=ddbb0116-3e9a-46ae-b103-2d76ef1fa6b1
+2026-12-28T16:45:18 | ERROR | app | Mobile WriteBehindStore: DB flush failed for ddbb0116-3e9a-46ae-b103-2d76ef1fa6b1: MobileAuditCheck.mark_completed() got an unexpected keyword argument 'site_score'
+2026-12-28T16:45:18 | INFO | app | [mobile.pipeline.finalize_audit] done audit_id=ddbb0116-3e9a-46ae-b103-2d76ef1fa6b1 status=completed rules_passed=20 rules_failed=2 coverage=0.00
+2026-12-28T16:45:18 | INFO | app | [mobile.run_audit_inline] done audit_id=ddbb0116-3e9a-46ae-b103-2d76ef1fa6b1
+2026-12-28T16:45:28 | INFO | app | Worker process initialized with persistent background event loop (pid=23976)
+2026-12-28T16:50:33 | INFO | app | Mobile audit dispatched to Celery (queue=crawler): audit_id=a6c88282-5e8e-401c-ba73-6717720156c0 url=https://infomagine.in max_pages=10
+2026-12-28T16:50:34 | INFO | app | [mobile.run_audit] received audit_id=a6c88282-5e8e-401c-ba73-6717720156c0 start_url=https://infomagine.in max_pages=10 page_urls=['https://infomagine.in']
+2026-12-28T16:50:34 | INFO | app | [mobile.run_audit_inline] start audit_id=a6c88282-5e8e-401c-ba73-6717720156c0 start_url=https://infomagine.in max_pages=10 page_urls=['https://infomagine.in']
+2026-12-28T16:50:34 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=a6c88282-5e8e-401c-ba73-6717720156c0 url=https://infomagine.in index=0 total=1
+2026-12-28T16:50:36 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=a6c88282-5e8e-401c-ba73-6717720156c0 url=https://infomagine.in stage=static rules=11
+2026-12-28T16:50:36 | INFO | app | [mobile.pipeline.render_page] start audit_id=a6c88282-5e8e-401c-ba73-6717720156c0 url=https://infomagine.in page_id=a6c88282-5e8e-401c-ba73-6717720156c0:https://infomagine.in
+2026-12-28T16:50:48 | INFO | app | [mobile.pipeline.render_page] done audit_id=a6c88282-5e8e-401c-ba73-6717720156c0 url=https://infomagine.in stage=rendered rules=11
+2026-12-28T16:50:48 | INFO | app | [mobile.pipeline.finalize_audit] start audit_id=a6c88282-5e8e-401c-ba73-6717720156c0
+2026-12-28T16:50:49 | ERROR | app | Mobile WriteBehindStore: DB flush failed for a6c88282-5e8e-401c-ba73-6717720156c0: MobileAuditCheck.mark_completed() got an unexpected keyword argument 'site_score'
+2026-12-28T16:50:49 | INFO | app | [mobile.pipeline.finalize_audit] done audit_id=a6c88282-5e8e-401c-ba73-6717720156c0 status=completed rules_passed=21 rules_failed=1 coverage=0.00
+2026-12-28T16:50:49 | INFO | app | [mobile.run_audit_inline] done audit_id=a6c88282-5e8e-401c-ba73-6717720156c0
+2026-12-28T17:16:01 | INFO | app | Mobile audit dispatched to Celery (queue=crawler): audit_id=cd146917-2b9f-4371-ad11-6a48e86c2da9 url=https://infomagine.in max_pages=10
+2026-12-28T17:16:01 | INFO | app | [mobile.run_audit] received audit_id=cd146917-2b9f-4371-ad11-6a48e86c2da9 start_url=https://infomagine.in max_pages=10 page_urls=['https://infomagine.in']
+2026-12-28T17:16:01 | INFO | app | [mobile.run_audit_inline] start audit_id=cd146917-2b9f-4371-ad11-6a48e86c2da9 start_url=https://infomagine.in max_pages=10 page_urls=['https://infomagine.in']
+2026-12-28T17:16:01 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=cd146917-2b9f-4371-ad11-6a48e86c2da9 url=https://infomagine.in index=0 total=1
+2026-12-28T17:16:02 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=cd146917-2b9f-4371-ad11-6a48e86c2da9 url=https://infomagine.in stage=static rules=11
+2026-12-28T17:16:03 | INFO | app | [mobile.pipeline.render_page] start audit_id=cd146917-2b9f-4371-ad11-6a48e86c2da9 url=https://infomagine.in page_id=cd146917-2b9f-4371-ad11-6a48e86c2da9:https://infomagine.in
+2026-12-28T17:16:17 | INFO | app | [mobile.pipeline.render_page] done audit_id=cd146917-2b9f-4371-ad11-6a48e86c2da9 url=https://infomagine.in stage=rendered rules=11
+2026-12-28T17:16:17 | INFO | app | [mobile.pipeline.finalize_audit] start audit_id=cd146917-2b9f-4371-ad11-6a48e86c2da9
+2026-12-28T17:16:17 | ERROR | app | Mobile WriteBehindStore: DB flush failed for cd146917-2b9f-4371-ad11-6a48e86c2da9: MobileAuditCheck.mark_completed() got an unexpected keyword argument 'site_score'
+2026-12-28T17:16:17 | INFO | app | [mobile.pipeline.finalize_audit] done audit_id=cd146917-2b9f-4371-ad11-6a48e86c2da9 status=completed rules_passed=21 rules_failed=1 coverage=0.00
+2026-12-28T17:16:17 | INFO | app | [mobile.run_audit_inline] done audit_id=cd146917-2b9f-4371-ad11-6a48e86c2da9
