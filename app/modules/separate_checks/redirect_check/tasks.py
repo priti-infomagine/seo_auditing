@@ -53,6 +53,7 @@ def run_check(
             max_urls=max_urls,
             update_state=_report_progress,
             max_hops=max_hops,
+            max_depth=max_depth,
         )
         return result
 

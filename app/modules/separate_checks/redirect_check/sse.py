@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import time
 from collections.abc import AsyncIterator
 from typing import Any
 
@@ -52,16 +53,22 @@ async def sse_event_stream(
     redis: Redis,
     poll_interval: float = 5.0,
     max_poll_failures: int = 60,
+    last_event_id: int = 0,
+    heartbeat_interval: float = 15.0,
 ) -> AsyncIterator[str]:
     """Async generator yielding SSE-formatted events for a redirect check.
 
     Strategy:
     1. Emit a ``retry`` line so the client auto-reconnects.
-    2. Send any stored catch-up events from Redis list.
+    2. Send any stored catch-up events from Redis list, starting at
+       ``last_event_id`` (the client's Last-Event-ID) so reconnects resume
+       without duplicating already-delivered events.
     3. Subscribe to the Redis pub/sub channel for live events.
     4. If pub/sub yields no events, poll the StreamingAuditRun DB row +
        stored events as a fallback (chunked polling).
-    5. On completion or error, emit a final ``close`` event.
+    5. Emit periodic SSE comment lines (heartbeats) so intermediaries keep
+       the connection open during long quiet stretches.
+    6. On completion or error, emit a final ``close`` event.
 
     All Redis operations are guarded with timeouts so a transient
     connectivity issue degrades to the polling fallback rather than
@@ -69,16 +76,18 @@ async def sse_event_stream(
     """
     pubsub = redis.pubsub()
     channel = f"{STREAMING_AUDIT_REDIS_NAMESPACE}:{audit_id}:events"
-    processed_count = 0
+    processed_count = max(0, int(last_event_id))
     fallback_failures = 0
+    last_heartbeat = time.monotonic()
 
     yield "retry: 5000\n\n"
 
     try:
-        catchup = await _stored_events(redis, audit_id)
+        catchup = await _stored_events(redis, audit_id, last_id=processed_count)
         for event in catchup:
             processed_count += 1
             yield _format_sse_event(event)
+            last_heartbeat = time.monotonic()
 
         try:
             await asyncio.wait_for(pubsub.subscribe(channel), timeout=5.0)
@@ -98,6 +107,7 @@ async def sse_event_stream(
                     event = json.loads(message["data"])
                     processed_count += 1
                     yield _format_sse_event(event)
+                    last_heartbeat = time.monotonic()
 
                     if event.get("event") == "completed":
                         yield _format_sse_event({"event": "close", "data": {"status": "completed"}})
@@ -107,11 +117,18 @@ async def sse_event_stream(
                 except (json.JSONDecodeError, TypeError):
                     continue
 
+            # Emit a heartbeat comment if the connection has been quiet.
+            now = time.monotonic()
+            if now - last_heartbeat >= heartbeat_interval:
+                yield ": redirect-check heartbeat\n\n"
+                last_heartbeat = now
+
             fallback_events = await _stored_events(redis, audit_id, last_id=processed_count)
             if fallback_events:
                 for event in fallback_events:
                     processed_count += 1
                     yield _format_sse_event(event)
+                    last_heartbeat = time.monotonic()
                     if event.get("event") == "completed":
                         yield _format_sse_event({"event": "close", "data": {"status": "completed"}})
                         return

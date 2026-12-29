@@ -54,4 +54,14 @@ RECOMMENDATION_CATALOG: dict[str, dict] = {
         "priority": "medium",
         "where_to_fix": "server_config",
     },
+    "canonical_redirect_conflict": {
+        "title": "Canonical conflicts with redirect chain",
+        "priority": "high",
+        "where_to_fix": "server_config",
+    },
+    "redirect_to_noindex": {
+        "title": "Redirect target is noindex",
+        "priority": "medium",
+        "where_to_fix": "server_config",
+    },
 }

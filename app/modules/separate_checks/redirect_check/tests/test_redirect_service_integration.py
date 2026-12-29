@@ -19,19 +19,21 @@ EXPECTED_FIELDS = {
     "url", "state", "redirect_count", "redirect_type", "final_url", "final_status",
     "error", "error_type", "client_redirect", "hops",
     "canonical", "robots_allowed", "in_sitemap", "source_pages",
+    "is_noindex", "canonical_conflict", "has_client_side_redirect",
+    "has_temporary_redirect", "hop_count", "is_chain", "issues",
 }
 
 
 def _site() -> SiteDiscoveryResult:
     return SiteDiscoveryResult(
         robots=RobotsTxtEvidence(
-            url="https://example.com/robots.txt", exists=True,
+            url="https://infomagine.in/robots.txt", exists=True,
             content="User-agent: *\nDisallow: /admin/\n"),
     )
 
 
 def _ctx(**kw) -> ResolveContext:
-    return ResolveContext(site_discovery=_site(), domain="example.com", **kw)
+    return ResolveContext(site_discovery=_site(), domain="infomagine.in", **kw)
 
 
 def _hop(url, status, loc=None, **extra):
@@ -108,6 +110,49 @@ class TestAnalyzedToResult:
         dumped = r.model_dump()
         assert set(dumped) == EXPECTED_FIELDS
         assert set(dumped["hops"][0]) == {"url", "status", "location", "kind", "latency_ms"}
+
+
+class TestMaxDepthWiring:
+    async def test_discover_urls_passes_max_depth_to_crawler(self):
+        from types import SimpleNamespace
+        from unittest.mock import AsyncMock, MagicMock, patch
+
+        from app.modules.crawler.services.site_discovery_service import (
+            RobotsTxtEvidence,
+            SiteDiscoveryResult,
+        )
+
+        service = RedirectCheckService()
+        site_result = SiteDiscoveryResult(
+            robots=RobotsTxtEvidence(url="https://example.com/robots.txt", exists=False),
+        )
+        crawl_result = SimpleNamespace(
+            graph=SimpleNamespace(pages=["https://example.com/a", "https://example.com/b"]),
+            sitemap_urls=[],
+        )
+
+        with (
+            patch(
+                "app.modules.separate_checks.redirect_check.service.SiteDiscoveryService"
+            ) as discovery_cls,
+            patch(
+                "app.modules.separate_checks.redirect_check.service.SiteCrawler"
+            ) as crawler_cls,
+        ):
+            discovery_cls.return_value.discover = AsyncMock(return_value=site_result)
+            crawler_instance = crawler_cls.return_value
+            crawler_instance.crawl = AsyncMock(return_value=crawl_result)
+            crawler_instance._page_crawler = None
+
+            urls, _, _, _ = await service.discover_urls(
+                "https://example.com", 100, max_depth=2
+            )
+
+        crawler_cls.assert_called_once()
+        assert crawler_cls.call_args.kwargs["max_depth"] == 2
+        assert crawler_cls.call_args.kwargs["max_pages"] == 100
+        assert "https://example.com/a" in urls
+        assert "https://example.com/b" in urls
 
 
 class TestBrowserResultToRaw:

@@ -15,7 +15,7 @@ class RedirectCheckRequest(BaseModel):
         min_length=1,
         description="Website origin to discover and check (e.g. https://example.com)",
     )
-    max_urls: int = Field(default=50, ge=1, le=50, description="Maximum URLs to check")
+    max_urls: int = Field(default=500, ge=1, le=500, description="Maximum URLs to check")
     max_depth: int = Field(default=5, ge=0, le=8, description="Maximum crawl depth for URL discovery")
     max_hops: int = Field(default=10, ge=0, le=20, description="Maximum redirect hops to follow per URL")
 
@@ -90,6 +90,13 @@ class RedirectUrlResult(BaseModel):
     robots_allowed: bool = True
     in_sitemap: bool = False
     source_pages: list[str] = Field(default_factory=list)
+    is_noindex: bool = False
+    canonical_conflict: bool = False
+    has_client_side_redirect: bool = False
+    has_temporary_redirect: bool = False
+    hop_count: int = 0
+    is_chain: bool = False
+    issues: list[dict] = Field(default_factory=list)
 
 
 class RedirectSummary(BaseModel):
@@ -105,6 +112,19 @@ class RedirectSummary(BaseModel):
     client_redirects: int = 0
     insecure: int = 0
     by_status_class: dict[str, int] = Field(default_factory=dict)
+    chains: list[dict[str, Any]] = Field(default_factory=list)
+    loop_records: list[dict[str, Any]] = Field(default_factory=list)
+    too_many_redirects: int = 0
+    broken_destinations: int = 0
+    chain_length_distribution: dict[str, int] = Field(default_factory=dict)
+    status_distribution: dict[str, int] = Field(default_factory=dict)
+    latency: dict[str, Any] | None = None
+    soft_404: int = 0
+    soft_404_probes: int = 0
+    other_findings: int = 0
+    findings_count: int = 0
+    findings_by_severity: dict[str, int] = Field(default_factory=dict)
+    trigger_codes: list[str] = Field(default_factory=list)
 
 
 class RedirectFinding(BaseModel):

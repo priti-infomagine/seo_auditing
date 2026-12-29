@@ -139,7 +139,10 @@ async def get_redirect_check_status(
 
     live_progress: dict[str, Any] = {}
     if run.final_summary:
-        live_progress = run.final_summary.get("summary", {})
+        live_progress = dict(run.final_summary.get("summary", {}) or {})
+        final_progress = run.final_summary.get("progress")
+        if isinstance(final_progress, dict):
+            live_progress.update(final_progress)
 
     return RedirectCheckStatusResponse(
         check_id=check_id,
@@ -177,8 +180,13 @@ async def stream_redirect_check(
         )
 
     async def _generator():
+        last_event_id = 0
         try:
-            async for event in sse_event_stream(check_id, redis):
+            last_event_id = int(request.headers.get("last-event-id", "0") or "0")
+        except (TypeError, ValueError):
+            last_event_id = 0
+        try:
+            async for event in sse_event_stream(check_id, redis, last_event_id=last_event_id):
                 if await request.is_disconnected():
                     return
                 yield event

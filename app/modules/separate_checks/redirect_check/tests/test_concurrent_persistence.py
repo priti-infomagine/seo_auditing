@@ -13,7 +13,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from app.modules.separate_checks.redirect_check.service import RedirectCheckService
+from app.modules.separate_checks.redirect_check.service import ProgressTracker, RedirectCheckService
 from app.modules.streaming_audit.models.streaming_audit_run import StreamingAuditStatus
 from app.modules.streaming_audit.services.streaming_audit_service import StreamingAuditService
 
@@ -226,6 +226,128 @@ async def test_concurrent_url_checks_no_db_conflicts():
 
     final_run_call = update_run_calls[-1]
     assert final_run_call["status"] == StreamingAuditStatus.COMPLETED
+
+
+@pytest.mark.asyncio
+async def test_progress_tracker_counts_and_sequence():
+    tracker = ProgressTracker(3)
+    await asyncio.gather(
+        tracker.finish("https://example.com/a", None),
+        tracker.finish("https://example.com/b", "boom"),
+        tracker.finish("https://example.com/c", None),
+    )
+    snapshot = tracker.snapshot()
+    assert snapshot["processed"] == 3
+    assert snapshot["succeeded"] == 2
+    assert snapshot["failed"] == 1
+    assert snapshot["skipped"] == 0
+    assert snapshot["remaining"] == 0
+    assert snapshot["percentage"] == 100.0
+    assert snapshot["sequence"] == 3
+    assert snapshot["eta_seconds"] is None
+    assert isinstance(snapshot["elapsed_seconds"], (int, float))
+
+    # Partial progress should produce a non-negative ETA.
+    tracker2 = ProgressTracker(5)
+    await tracker2.finish("https://example.com/x", None)
+    snap2 = tracker2.snapshot()
+    assert snap2["processed"] == 1
+    assert snap2["remaining"] == 4
+    assert snap2["eta_seconds"] is None or snap2["eta_seconds"] >= 0
+
+    skipped_tracker = ProgressTracker(1)
+    await skipped_tracker.skip("https://example.com/skipped")
+    skipped_snapshot = skipped_tracker.snapshot()
+    assert skipped_snapshot["processed"] == 1
+    assert skipped_snapshot["skipped"] == 1
+    assert skipped_snapshot["succeeded"] == 0
+
+
+@pytest.mark.asyncio
+async def test_progress_counts_and_final_summary_are_consistent():
+    """Progress tracker must match the final run counts and report all URLs."""
+    fake_session = ConcurrentTrackingSession()
+    service = RedirectCheckService()
+
+    test_urls = [
+        "https://example.com/ok",
+        "https://example.com/redir",
+        "https://example.com/loop",
+        "https://example.com/fail",
+    ]
+    audit_id = str(uuid.uuid4())
+
+    async def side_effect(client, url, max_hops=None, validator=None):
+        await asyncio.sleep(0.001)
+        if url.endswith("/fail"):
+            raise RuntimeError("boom")
+        if url.endswith("/loop"):
+            return {
+                "url": url,
+                "hops": [
+                    {"url": url, "status": 301, "location": "/loop2"},
+                    {"url": "https://example.com/loop2", "status": 301, "location": "/loop"},
+                ],
+            }
+        return {"url": url, "hops": [{"url": url, "status": 200}]}
+
+    update_run_calls: list[dict] = []
+    original_update_run = StreamingAuditService.update_run
+
+    async def spy_update_run(self_svc, audit_id_arg, **values):
+        update_run_calls.append(values)
+        return await original_update_run(self_svc, audit_id_arg, **values)
+
+    with (
+        patch.object(service, "_build_seo_map", new_callable=AsyncMock, return_value={}),
+        patch(
+            "app.modules.separate_checks.redirect_check.service.fetch_chain",
+            side_effect=side_effect,
+        ),
+        patch(
+            "app.modules.separate_checks.redirect_check.service.probe_soft_404",
+            new_callable=AsyncMock,
+            return_value=[],
+        ),
+        patch(
+            "app.modules.separate_checks.redirect_check.service.RedirectCheckerService"
+        ) as MockBrowser,
+        patch(
+            "app.modules.separate_checks.redirect_check.service.StreamingRedirectAdapter"
+        ) as MockAdapter,
+        patch.object(StreamingAuditService, "update_run", spy_update_run),
+    ):
+        MockBrowser.return_value.check = AsyncMock()
+        MockBrowser.return_value.aclose = AsyncMock()
+
+        mock_adapter = MagicMock()
+        for method_name in ("clear_event_store", "reserve_slot", "release_slot", "publish_event", "close"):
+            setattr(mock_adapter, method_name, AsyncMock())
+        mock_adapter.reserve_slot.return_value = True
+        MockAdapter.return_value = mock_adapter
+
+        result = await service._execute(
+            audit_id=audit_id,
+            domain="example.com",
+            db=fake_session,
+            urls=test_urls,
+            site_result=MagicMock(),
+            robot_parser=None,
+            crawl_result=None,
+            update_state=None,
+            start_time=0.0,
+        )
+
+    assert result["total_checked"] == 4
+    final_run_call = update_run_calls[-1]
+    assert final_run_call["completed_count"] == 3
+    assert final_run_call["failed_count"] == 1
+    final_summary = final_run_call["final_summary"]
+    progress = final_summary["progress"]
+    assert progress["processed"] == 4
+    assert progress["succeeded"] == 3
+    assert progress["failed"] == 1
+    assert progress["remaining"] == 0
 
 
 @pytest.mark.asyncio

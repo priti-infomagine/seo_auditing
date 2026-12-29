@@ -154,6 +154,51 @@ async def test_status_endpoint_returns_404_for_unknown_id():
 
 
 @pytest.mark.asyncio
+async def test_status_merges_final_progress_with_summary():
+    app = _create_app()
+    run = SimpleNamespace(
+        id=uuid4(),
+        domain="example.com",
+        status="completed",
+        final_summary={
+            "summary": {"total_checked": 3, "redirects_found": 1},
+            "progress": {
+                "processed": 3,
+                "total": 3,
+                "percentage": 100.0,
+                "succeeded": 3,
+                "failed": 0,
+                "skipped": 0,
+            },
+        },
+        discovered_count=3,
+        queued_count=0,
+        processing_count=0,
+        completed_count=3,
+        failed_count=0,
+        error_info=None,
+    )
+
+    with patch(
+        "app.modules.streaming_audit.services.streaming_audit_service.StreamingAuditService.get_run",
+        AsyncMock(return_value=run),
+    ):
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
+            response = await client.get(
+                "/api/v1/redirect-check/status/3bbd47f4-7ae7-4bd2-aaba-1d6173f60b0a"
+            )
+
+    assert response.status_code == 200
+    progress = response.json()["progress"]
+    assert progress["processed"] == 3
+    assert progress["total"] == 3
+    assert progress["total_checked"] == 3
+    assert progress["redirects_found"] == 1
+
+
+@pytest.mark.asyncio
 async def test_result_endpoint_returns_400_when_not_completed():
     app = _create_app()
 

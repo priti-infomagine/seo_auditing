@@ -129,11 +129,13 @@ class SiteCrawler:
         canonical_url: str,
         domain: str,
         max_pages: Optional[int] = None,
+        max_depth: Optional[int] = None,
         progress_callback: Optional[Any] = None,
     ):
         self.canonical_url = canonical_url
         self.domain = domain
         self._custom_max_pages = max_pages
+        self._custom_max_depth = max_depth
         self._progress_callback = progress_callback
         self._page_crawler: Optional[PageCrawlService] = None
 
@@ -147,7 +149,7 @@ class SiteCrawler:
 
     @property
     def max_depth(self) -> int:
-        return settings.LINK_ANALYSIS_MAX_DEPTH
+        return self._custom_max_depth or settings.LINK_ANALYSIS_MAX_DEPTH
 
     @property
     def concurrency(self) -> int:

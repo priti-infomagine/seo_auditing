@@ -7,14 +7,15 @@ check (via fetch_chain + browser fallback for meta-refresh) → enrichment
 from __future__ import annotations
 
 import asyncio
-import httpx
 import inspect
 import time
 import uuid
 from collections.abc import Callable
+from datetime import datetime, timezone
 from typing import Any
 from urllib.parse import urlparse
 
+import httpx
 from protego import Protego
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -35,11 +36,15 @@ from app.modules.separate_checks.bulk_status.schema import (
 )
 from app.modules.separate_checks.bulk_status.service import RedirectCheckerService
 from app.modules.separate_checks.link_analysis.crawler import SiteCrawler
+from app.modules.separate_checks.redirect_check.playwright_audit import (
+    audit_url_redirects_playwright,
+)
 from app.modules.separate_checks.redirect_check.redirect_report import (
     BlockedURL,
     analyze_result,
     build_report,
     fetch_chain,
+    playwright_audit_to_analyzed,
     probe_soft_404,
     public_result,
 )
@@ -56,7 +61,6 @@ from .resolver import ResolveContext
 from .schema import RedirectUrlResult
 from .streaming_adapter import StreamingRedirectAdapter
 
-
 # Chromium is expensive: never launch more than a couple at once, never wait forever.
 BROWSER_FALLBACK_CONCURRENCY = 2
 BROWSER_FALLBACK_TIMEOUT_SECONDS = 60
@@ -66,6 +70,64 @@ def _base_url(domain: str) -> str:
     """https://example.com/ from either 'example.com' or 'https://example.com'."""
     base = domain if domain.startswith(("http://", "https://")) else f"https://{domain}"
     return base.rstrip("/") + "/"
+
+
+class ProgressTracker:
+    """Concurrency-safe cumulative progress for one redirect check."""
+
+    def __init__(self, total: int) -> None:
+        self.total = total
+        self.completed = 0
+        self.succeeded = 0
+        self.failed = 0
+        self.skipped = 0
+        self.current_url: str | None = None
+        self.phase = "discovery"
+        self.sequence = 0
+        self.started_at = datetime.now(timezone.utc)
+        self._lock = asyncio.Lock()
+
+    async def finish(self, url: str, error: str | None) -> dict[str, Any]:
+        async with self._lock:
+            self.completed += 1
+            if error:
+                self.failed += 1
+            else:
+                self.succeeded += 1
+            self.current_url = url
+            self.sequence += 1
+            return self.snapshot()
+
+    async def skip(self, url: str) -> dict[str, Any]:
+        async with self._lock:
+            self.completed += 1
+            self.skipped += 1
+            self.current_url = url
+            self.sequence += 1
+            return self.snapshot()
+
+    def snapshot(self) -> dict[str, Any]:
+        percentage = round(100 * self.completed / self.total, 1) if self.total else 0.0
+        elapsed = (datetime.now(timezone.utc) - self.started_at).total_seconds()
+        rate = self.completed / elapsed if elapsed > 0 else 0.0
+        eta_seconds = None
+        if rate > 0 and self.completed < self.total:
+            eta_seconds = round((self.total - self.completed) / rate, 1)
+        return {
+            "phase": self.phase,
+            "processed": self.completed,
+            "total": self.total,
+            "percentage": percentage,
+            "succeeded": self.succeeded,
+            "failed": self.failed,
+            "skipped": self.skipped,
+            "remaining": max(0, self.total - self.completed),
+            "current_url": self.current_url,
+            "sequence": self.sequence,
+            "eta_seconds": eta_seconds,
+            "elapsed_seconds": round(elapsed, 2),
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+        }
 
 
 class RedirectCheckService:
@@ -113,6 +175,7 @@ class RedirectCheckService:
         self,
         domain: str,
         max_urls: int,
+        max_depth: int | None = None,
     ) -> tuple[list[str], SiteDiscoveryResult, Protego | None, Any]:
         """Discover all checkable URLs for the domain.
 
@@ -169,6 +232,7 @@ class RedirectCheckService:
             canonical_url=canonical_url,
             domain=normalized_domain,
             max_pages=max_urls,
+            max_depth=max_depth,
         )
         crawl_result: Any = None
         try:
@@ -318,12 +382,13 @@ class RedirectCheckService:
         domain: str,
         db: AsyncSession | None = None,
         update_state: Callable[[str, dict | None], None] | None = None,
-        max_urls: int = 500,
+max_urls: int = 500,
         max_hops: int | None = None,
+        max_depth: int | None = None,
     ) -> dict[str, Any]:
         """Execute the full domain redirect check workflow.
 
-        Phases: discover → check → enrich → stream → evaluate → persist.
+        Phases: discovery → check → enrich → stream → evaluate → persist.
         """
         start_time = time.perf_counter()
 
@@ -331,7 +396,7 @@ class RedirectCheckService:
             update_state("PROGRESS", {"phase": "discovery", "message": f"Discovering URLs for {domain}..."})
 
         urls, site_result, robot_parser, crawl_result = await self.discover_urls(
-            domain, max_urls
+            domain, max_urls, max_depth=max_depth
         )
 
         if db is not None:
@@ -356,12 +421,21 @@ class RedirectCheckService:
     def _analyzed_to_result(url: str, analyzed: dict, context: ResolveContext) -> RedirectUrlResult:
         """Slim API result (``public_result``) + SEO context from ``ResolveContext``."""
         seo_data = context.get_seo_data(url) if context else None
+        # Prefer live-DOM canonical from the Playwright audit; fall back to stored SEO data.
+        canonical = analyzed.get("canonical") or (seo_data.get("canonical") if seo_data else None)
         return RedirectUrlResult.model_validate({
             **public_result(analyzed),
-            "canonical": seo_data.get("canonical") if seo_data else None,
+            "canonical": canonical,
             "robots_allowed": context.robots_allows(url) if context else True,
             "in_sitemap": context.is_in_sitemap(url) if context else False,
             "source_pages": context.get_source_pages(url) if context else [],
+            "is_noindex": analyzed.get("is_noindex", False),
+            "canonical_conflict": analyzed.get("canonical_conflict", False),
+            "has_client_side_redirect": analyzed.get("has_client_side_redirect", False),
+            "has_temporary_redirect": analyzed.get("has_temporary_redirect", False),
+            "hop_count": analyzed.get("hop_count", 0),
+            "is_chain": analyzed.get("is_chain", False),
+            "issues": analyzed.get("issues", []),
         })
 
     @staticmethod
@@ -418,6 +492,29 @@ class RedirectCheckService:
         svc = StreamingAuditService(db)
         adapter = StreamingRedirectAdapter()
         browser_checker = RedirectCheckerService()
+        progress_stop = asyncio.Event()
+        progress_task: asyncio.Task | None = None
+        persist_task: asyncio.Task | None = None
+
+        # Idempotency: if the run already completed (e.g. Celery retry of an
+        # already-finished job), return the stored result instead of re-checking.
+        try:
+            existing = await svc.get_run(audit_id)
+        except Exception:
+            existing = None
+        if (existing is not None
+                and getattr(existing, "status", None) is StreamingAuditStatus.COMPLETED
+                and isinstance(existing.final_summary, dict)
+                and existing.final_summary.get("redirect_results")):
+            logger.info("RedirectCheckService: audit %s already completed; skipping re-check", audit_id)
+            return {
+                "status": "completed",
+                "audit_id": audit_id,
+                "domain": domain,
+                "total_checked": len(existing.final_summary.get("redirect_results", [])),
+                "total_findings": len(existing.final_summary.get("findings", [])),
+                "cost_seconds": existing.final_summary.get("cost_seconds", 0),
+            }
 
         await svc.update_run(
             audit_id,
@@ -467,12 +564,100 @@ class RedirectCheckService:
 
         results: list[RedirectUrlResult] = []
         raw_results: list[dict] = []
-        processed = 0
-        failed_count = 0
+        tracker = ProgressTracker(len(urls))
         semaphore = asyncio.Semaphore(STREAMING_AUDIT_MAX_CONCURRENCY)
 
+        async def _persist_progress_loop() -> None:
+            last_snapshot: dict[str, Any] | None = None
+            while not progress_stop.is_set():
+                snapshot = tracker.snapshot()
+                if snapshot != last_snapshot:
+                    last_snapshot = snapshot
+                    try:
+                        await adapter.publish_event(audit_id, "progress", snapshot)
+                    except Exception as exc:
+                        logger.warning("RedirectCheckService: progress publish failed: %s", exc)
+                    try:
+                        async with async_session_factory() as session:
+                            progress_svc = StreamingAuditService(session)
+                            run = await progress_svc.get_run(audit_id)
+                            if run is not None:
+                                final_summary = dict(run.final_summary or {})
+                                final_summary["progress"] = snapshot
+                                await progress_svc.update_run(
+                                    audit_id,
+                                    final_summary=final_summary,
+                                    discovered_count=len(urls),
+                                    completed_count=snapshot["succeeded"],
+                                    failed_count=snapshot["failed"],
+                                    processing_count=max(0, len(urls) - snapshot["completed"]),
+                                )
+                    except Exception as exc:
+                        logger.warning("RedirectCheckService: progress persistence failed: %s", exc)
+                if progress_stop.is_set():
+                    break
+                try:
+                    await asyncio.wait_for(progress_stop.wait(), timeout=2)
+                except asyncio.TimeoutError:
+                    pass
+
+        progress_task = asyncio.create_task(_persist_progress_loop())
+
+        persist_queue: asyncio.Queue[RedirectUrlResult | None] = asyncio.Queue()
+        persisted_urls: set[str] = set()
+        attempted_urls: set[str] = set()
+        persistence_failed_count = 0
+        failed_urls: list[str] = []
+
+        async def _persist_one(resolved: RedirectUrlResult) -> bool:
+            nonlocal persistence_failed_count
+            attempted_urls.add(resolved.url)
+            try:
+                await svc.upsert_page_result(
+                    audit_id=audit_id,
+                    normalized_url=resolved.url,
+                    canonical_url=resolved.canonical,
+                    processing_status="completed" if not resolved.error else "failed",
+                    http_status=resolved.final_status,
+                    page_score=None,
+                    processing_latency_ms=0,
+                    parsed_payload=None,
+                    page_findings={
+                        "state": resolved.state,
+                        "redirect_count": resolved.redirect_count,
+                        "redirect_type": resolved.redirect_type,
+                        "final_url": resolved.final_url,
+                        "final_status": resolved.final_status,
+                        "error": resolved.error,
+                    },
+                    discovered_urls=[],
+                    error_info=resolved.error,
+                )
+                persisted_urls.add(resolved.url)
+                return True
+            except Exception as exc:
+                persistence_failed_count += 1
+                if len(failed_urls) < 20:
+                    failed_urls.append(resolved.url)
+                logger.error(
+                    "RedirectCheckService: persistence failed for %s: %s",
+                    resolved.url, exc,
+                )
+                return False
+
+        async def _persist_worker() -> None:
+            while True:
+                resolved = await persist_queue.get()
+                try:
+                    if resolved is None:
+                        return
+                    await _persist_one(resolved)
+                finally:
+                    persist_queue.task_done()
+
+        persist_task = asyncio.create_task(_persist_worker())
+
         async def _check_single(url: str) -> RedirectUrlResult | None:
-            nonlocal processed, failed_count
             acquired = False
             async with semaphore:
                 acquired = await adapter.reserve_slot(audit_id, limit=STREAMING_AUDIT_MAX_CONCURRENCY)
@@ -484,41 +669,89 @@ class RedirectCheckService:
                         except Exception as exc:
                             raise BlockedURL(str(exc)) from exc
 
-                    raw = await fetch_chain(client, url, max_hops=max_hops, validator=_validate_hop)
+                    # --- Playwright-first redirect audit (default) ---
+                    analyzed = None
+                    raw_for_results: dict | None = None
+                    try:
+                        audit = await audit_url_redirects_playwright(
+                            url,
+                            max_hops=max_hops or settings.LINK_ANALYSIS_MAX_REDIRECT_HOPS,
+                            js_wait_ms=2500,
+                            user_agent=USER_AGENT,
+                        )
+                        browser_unusable = (
+                            any(
+                                i.get("code") in ("BROWSER_UNAVAILABLE", "NAVIGATION_ERROR")
+                                for i in audit.issues
+                            )
+                            and not audit.hops
+                        )
+                        if browser_unusable:
+                            logger.warning(
+                                "RedirectCheckService: playwright browser unavailable for %s, "
+                                "falling back to httpx",
+                                url,
+                            )
+                            analyzed = None
+                        else:
+                            analyzed = playwright_audit_to_analyzed(audit)
+                            raw_for_results = analyzed
+                    except Exception as exc:
+                        logger.warning(
+                            "RedirectCheckService: playwright audit failed for %s: %s", url, exc
+                        )
 
-                    # Chromium only when the page itself signals a meta-refresh / JS-stub redirect
-                    signal_hop = next((h for h in raw.get("hops", []) if h.get("client_signal")), None)
-                    if signal_hop and not raw.get("error"):
-                        raw["client_signal"] = signal_hop["client_signal"]
-                        raw["client_target"] = signal_hop.get("client_target")
-                        logger.info("RedirectCheckService: browser fallback (%s): %s",
-                                    signal_hop["client_signal"], url)
-                        try:
-                            req = BulkRedirectCheckRequest(mode="urls", urls=[url], max_urls=1)
-                            async with browser_sem:
-                                response = await asyncio.wait_for(
-                                    browser_checker.check(req),
-                                    timeout=BROWSER_FALLBACK_TIMEOUT_SECONDS,
+                    if analyzed is None:
+                        # Fallback: httpx fetch_chain (+ Chromium fallback for client signals)
+                        raw = await fetch_chain(client, url, max_hops=max_hops, validator=_validate_hop)
+
+                        signal_hop = next(
+                            (h for h in raw.get("hops", []) if h.get("client_signal")), None
+                        )
+                        if signal_hop and not raw.get("error"):
+                            raw["client_signal"] = signal_hop["client_signal"]
+                            raw["client_target"] = signal_hop.get("client_target")
+                            logger.info(
+                                "RedirectCheckService: browser fallback (%s): %s",
+                                signal_hop["client_signal"],
+                                url,
+                            )
+                            try:
+                                req = BulkRedirectCheckRequest(mode="urls", urls=[url], max_urls=1)
+                                async with browser_sem:
+                                    response = await asyncio.wait_for(
+                                        browser_checker.check(req),
+                                        timeout=BROWSER_FALLBACK_TIMEOUT_SECONDS,
+                                    )
+                                if response.data.results:
+                                    browser_raw = self._browser_result_to_raw(
+                                        url, response.data.results[0]
+                                    )
+                                    if browser_raw["error"]:
+                                        logger.warning(
+                                            "RedirectCheckService: browser error for %s: %s",
+                                            url,
+                                            browser_raw["error"],
+                                        )
+                                    else:
+                                        browser_raw["client_signal"] = raw["client_signal"]
+                                        browser_raw["client_target"] = raw["client_target"]
+                                        raw = browser_raw
+                            except Exception as exc:
+                                logger.warning(
+                                    "RedirectCheckService: browser fallback failed for %s: %s",
+                                    url,
+                                    exc,
                                 )
-                            if response.data.results:
-                                browser_raw = self._browser_result_to_raw(url, response.data.results[0])
-                                if browser_raw["error"]:
-                                    # browser failed: keep the HTTP result (stays "suspected")
-                                    logger.warning("RedirectCheckService: browser error for %s: %s",
-                                                   url, browser_raw["error"])
-                                else:
-                                    browser_raw["client_signal"] = raw["client_signal"]
-                                    browser_raw["client_target"] = raw["client_target"]
-                                    raw = browser_raw
-                        except Exception as exc:
-                            logger.warning("RedirectCheckService: browser fallback failed for %s: %s", url, exc)
 
-                    raw["source_pages"] = context.get_source_pages(url)
+                        raw["source_pages"] = context.get_source_pages(url)
+                        analyzed = analyze_result(raw)
+                        raw_for_results = raw
 
-                    analyzed = analyze_result(raw)
+                    analyzed["source_pages"] = context.get_source_pages(url)
+
                     resolved = self._analyzed_to_result(url, analyzed, context)
-
-                    processed += 1
+                    progress = await tracker.finish(resolved.url, resolved.error)
 
                     await adapter.publish_event(
                         audit_id,
@@ -532,43 +765,52 @@ class RedirectCheckService:
                             "final_status": resolved.final_status,
                             "error": resolved.error,
                             "hops": [h.model_dump(exclude_none=True) for h in resolved.hops],
-                            "processed": processed,
-                            "total": len(urls),
+                            "processed": progress["processed"],
+                            "total": progress["total"],
+                            "percentage": progress["percentage"],
+                            "succeeded": progress["succeeded"],
+                            "failed": progress["failed"],
+                            "skipped": progress["skipped"],
                         },
                     )
 
                     if update_state:
                         update_state("PROGRESS", {
                             "phase": "checking",
-                            "message": f"Checked {processed}/{len(urls)} URLs",
-                            "processed": processed,
-                            "total": len(urls),
+                            "message": f"Checked {progress['processed']}/{progress['total']} URLs",
+                            "processed": progress["processed"],
+                            "total": progress["total"],
+                            "percentage": progress["percentage"],
+                            "succeeded": progress["succeeded"],
+                            "failed": progress["failed"],
+                            "skipped": progress["skipped"],
                         })
 
-                    if resolved.error:
-                        failed_count += 1
                     results.append(resolved)
-                    raw_results.append(raw)
+                    raw_results.append(raw_for_results)
+                    await persist_queue.put(resolved)
                     return resolved
 
                 except Exception as exc:
                     logger.warning("RedirectCheckService: error checking %s: %s", url, exc)
-                    failed_count += 1
-                    processed += 1
-                    try:  # keep the URL in the report instead of dropping it
-                        failed_raw = {"url": url, "hops": [], "error": str(exc) or type(exc).__name__,
-                                      "error_type": "check_failed",
-                                      "source_pages": context.get_source_pages(url)}
-                        results.append(self._analyzed_to_result(url, analyze_result(failed_raw), context))
-                        raw_results.append(failed_raw)
-                    except Exception:
-                        pass
+                    failed_raw = {"url": url, "hops": [], "error": str(exc) or type(exc).__name__,
+                                  "error_type": "check_failed",
+                                  "source_pages": context.get_source_pages(url)}
+                    failed_result = self._analyzed_to_result(url, analyze_result(failed_raw), context)
+                    results.append(failed_result)
+                    raw_results.append(failed_raw)
+                    await persist_queue.put(failed_result)
+                    progress = await tracker.finish(url, str(exc) or type(exc).__name__)
                     if update_state:
                         update_state("PROGRESS", {
                             "phase": "checking",
                             "message": f"Error checking {url}: {exc}",
-                            "processed": processed,
-                            "total": len(urls),
+                            "processed": progress["processed"],
+                            "total": progress["total"],
+                            "percentage": progress["percentage"],
+                            "succeeded": progress["succeeded"],
+                            "failed": progress["failed"],
+                            "skipped": progress["skipped"],
                         })
                     return None
                 finally:
@@ -583,41 +825,40 @@ class RedirectCheckService:
                 if isinstance(item, Exception):
                     logger.warning("RedirectCheckService: task error: %s", item)
 
-            # ---- Persist all page results sequentially on the single session ----
-            # _check_single no longer touches the DB (concurrent coroutines would
-            # conflict on the same AsyncSession).  We persist here, one by one.
-            persistence_failed_count = 0
-            failed_urls: list[str] = []
+            seen_urls = {r.url for r in results}
+            for url in urls:
+                if url not in seen_urls:
+                    logger.warning("RedirectCheckService: no result for %s; recording it as not checked", url)
+                    await tracker.finish(url, "not_checked")
+                    failed_raw = {"url": url, "hops": [], "error": "not checked",
+                                  "error_type": "not_checked"}
+                    results.append(self._analyzed_to_result(url, analyze_result(failed_raw), context))
+                    raw_results.append(failed_raw)
+
+            async def _stop_progress() -> None:
+                progress_stop.set()
+                if progress_task is not None and not progress_task.done():
+                    try:
+                        await asyncio.wait_for(progress_task, timeout=5)
+                    except asyncio.TimeoutError:
+                        progress_task.cancel()
+                        try:
+                            await progress_task
+                        except asyncio.CancelledError:
+                            pass
+                    except asyncio.CancelledError:
+                        pass
+
+            await _stop_progress()
+
+            # Persist results incrementally through a single-worker queue so concurrent
+            # URL checks never share the DB session. Drain the queue before finalizing.
+            await persist_queue.put(None)
+            if persist_task is not None:
+                await persist_task
             for resolved in results:
-                try:
-                    await svc.upsert_page_result(
-                        audit_id=audit_id,
-                        normalized_url=resolved.url,
-                        canonical_url=resolved.canonical,
-                        processing_status="completed" if not resolved.error else "failed",
-                        http_status=resolved.final_status,
-                        page_score=None,
-                        processing_latency_ms=0,
-                        parsed_payload=None,
-                        page_findings={
-                            "state": resolved.state,
-                            "redirect_count": resolved.redirect_count,
-                            "redirect_type": resolved.redirect_type,
-                            "final_url": resolved.final_url,
-                            "final_status": resolved.final_status,
-                            "error": resolved.error,
-                        },
-                        discovered_urls=[],
-                        error_info=resolved.error,
-                    )
-                except Exception as exc:
-                    logger.error(
-                        "RedirectCheckService: persistence failed for %s: %s",
-                        resolved.url, exc,
-                    )
-                    persistence_failed_count += 1
-                    if len(failed_urls) < 20:
-                        failed_urls.append(resolved.url)
+                if resolved.url not in persisted_urls and resolved.url not in attempted_urls:
+                    await _persist_one(resolved)
 
             extra_findings: list[dict] = []
             try:
@@ -633,12 +874,16 @@ class RedirectCheckService:
                 audit_id, len(results), len(report["findings"]), report["overall_status"],
             )
 
+            tracker.phase = "completed"
+            final_progress = tracker.snapshot()
+            await adapter.publish_event(audit_id, "progress", final_progress)
+
             await svc.update_run(
                 audit_id,
                 status=StreamingAuditStatus.PARTIAL if persistence_failed_count > 0
                 else StreamingAuditStatus.COMPLETED,
-                completed_count=len(results) - failed_count,
-                failed_count=failed_count,
+                completed_count=tracker.succeeded,
+                failed_count=tracker.failed,
                 final_summary={
                     "total_checked": len(results),
                     "redirect_results": [
@@ -650,6 +895,8 @@ class RedirectCheckService:
                     "overall_status": report["overall_status"],
                     "severity": report["severity"],
                     "cost_seconds": cost_seconds,
+                    "progress": final_progress,
+                    "not_checked_count": tracker.skipped,
                     "persistence_failed_count": persistence_failed_count,
                     "persistence_failed_urls": failed_urls,
                 },
@@ -661,10 +908,13 @@ class RedirectCheckService:
                 {
                     "total_checked": len(results),
                     "summary": report["summary"],
+                    "findings": report["findings"],
+                    "recommendations": report["recommendations"],
                     "overall_status": report["overall_status"],
                     "severity": report["severity"],
                     "cost_seconds": cost_seconds,
                     "findings_count": len(report["findings"]),
+                    "progress": final_progress,
                 },
             )
 
@@ -677,6 +927,19 @@ class RedirectCheckService:
                 "cost_seconds": cost_seconds,
             }
         finally:
+            if persist_task is not None and not persist_task.done():
+                persist_task.cancel()
+                try:
+                    await persist_task
+                except asyncio.CancelledError:
+                    pass
+            progress_stop.set()
+            if progress_task is not None:
+                progress_task.cancel()
+                try:
+                    await progress_task
+                except asyncio.CancelledError:
+                    pass
             await client.aclose()
             try:
                 await adapter.close()
