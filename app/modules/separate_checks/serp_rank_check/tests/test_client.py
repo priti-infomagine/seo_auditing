@@ -69,7 +69,25 @@ async def test_organic_sends_location_name_when_no_code(fake_http):
     )
     payload = http_client.post.await_args.kwargs["json"][0]
     assert payload["location_name"] == "United States"
+    assert payload["language_name"] == "English"
+    assert "language_code" not in payload
     assert "location_code" not in payload
+
+
+@pytest.mark.asyncio
+async def test_organic_sends_language_code_when_code_provided(fake_http):
+    client, http_client = fake_http
+
+    await client.serp_google_organic_live_advanced(
+        keyword="seo",
+        location_name="United States",
+        language_name="en",
+        device="desktop",
+        depth=10,
+    )
+    payload = http_client.post.await_args.kwargs["json"][0]
+    assert payload["language_code"] == "en"
+    assert "language_name" not in payload
 
 
 @pytest.mark.asyncio

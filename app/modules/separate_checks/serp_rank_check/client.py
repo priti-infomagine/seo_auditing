@@ -8,9 +8,12 @@ Key differences from ``backlink_analysis.data_for_seo_client``:
 
 * Accepts ``location_name`` and ``language_name`` **strings**
   (e.g. ``"United States"``, ``"English"``) directly — no
-  integer ``location_code`` / ``language_code`` lookup is needed.
-  An optional integer ``location_code`` may be supplied instead of
-  (or in preference to) ``location_name``; when provided it takes
+  integer ``location_code`` / ``language_code`` lookup is
+  needed.  ``language_name`` also accepts an ISO 639-1 code
+  (e.g. ``"en"``), which is sent as ``language_code``; full
+  names are sent as ``language_name``.  An optional integer
+  ``location_code`` may be supplied instead of (or in
+  preference to) ``location_name``; when provided it takes
   precedence so that ambiguous names such as ``"Jaipur"`` resolve
   to a single, exact location.  ``location_name`` and
   ``location_code`` are **never sent together** — the provider
@@ -24,6 +27,7 @@ Key differences from ``backlink_analysis.data_for_seo_client``:
 from __future__ import annotations
 
 import base64
+import re
 from typing import Any
 
 import httpx
@@ -37,6 +41,12 @@ from .exceptions import (
 )
 
 RETRYABLE_STATUS = {429, 500, 502, 503, 504}
+
+_LANGUAGE_CODE_RE = re.compile(r"^[a-z]{2}(-[A-Z]{2})?$", re.IGNORECASE)
+
+
+def _is_language_code(value: str) -> bool:
+    return bool(_LANGUAGE_CODE_RE.fullmatch(value))
 
 
 class SERPDataForSEOConfigurationError(RuntimeError):
@@ -97,9 +107,6 @@ class SERPDataForSEOClient:
         language_name: str,
         device: str,
         depth: int,
-        find_targets_in: list[str] | None = None,
-        stop_crawl_on_match: list[dict[str, str]] | None = None,
-        target_search_mode: str | None = None,
     ) -> dict[str, Any]:
         """Call the Google Organic Live Advanced endpoint.
 
@@ -115,12 +122,10 @@ class SERPDataForSEOClient:
         names such as ``"Jaipur"`` (which may match a City *and* a
         Sub District).
 
-        When ``stop_crawl_on_match`` is provided, DataForSEO stops
-        crawling once a matching URL is found, returning results up
-        to and including that match.  ``find_targets_in`` restricts
-        which SERP element types are checked for the match (e.g.
-        ``["organic"]``).  These parameters are optional and only sent
-        when provided.
+        This client targets the Google live advanced endpoint, which
+        does not support ``stop_crawl_on_match`` or the
+        ``target_search_mode`` / ``find_targets_in`` parameters that
+        require it; those requests are rejected with 40501.
 
         Raises ``SerpProviderTimeout`` on transport / timeout errors
         and ``SerpProvider4xx`` / ``SerpProvider5xx`` on HTTP status
@@ -128,10 +133,16 @@ class SERPDataForSEOClient:
         """
         task: dict[str, Any] = {
             "keyword": keyword,
-            "language_name": language_name,
             "device": device,
             "depth": depth,
         }
+        # Accept either a DataForSEO language name ("English") or
+        # an ISO 639-1 code ("en"); DataForSEO requires the two
+        # forms in different fields.
+        if _is_language_code(language_name):
+            task["language_code"] = language_name.lower()
+        else:
+            task["language_name"] = language_name
         # Send exactly one location specifier.  location_code takes
         # precedence so an exact integer target wins over an ambiguous
         # name; DataForSEO rejects requests that include both.
@@ -139,12 +150,6 @@ class SERPDataForSEOClient:
             task["location_code"] = location_code
         elif location_name is not None:
             task["location_name"] = location_name
-        if find_targets_in is not None:
-            task["find_targets_in"] = find_targets_in
-        if stop_crawl_on_match is not None:
-            task["stop_crawl_on_match"] = stop_crawl_on_match
-        if target_search_mode is not None:
-            task["target_search_mode"] = target_search_mode
         payload = [task]
         return await self._post_with_retries(
             "/serp/google/organic/live/advanced", payload

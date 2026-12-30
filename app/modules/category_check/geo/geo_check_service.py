@@ -31,11 +31,13 @@ import sys
 import time
 import urllib.robotparser
 from pathlib import Path
+from app.modules.crawler.rendering.browser_pool import BrowserPool
 from typing import Any, Callable, Optional
 from urllib.parse import urljoin, urlparse
 
 import requests
 from app.core.config import settings
+from app.core.logger import logger
 from bs4 import BeautifulSoup
 
 # Make the project package importable when run as a script.
@@ -43,7 +45,10 @@ _BACKEND = Path(__file__).resolve().parents[4]
 if str(_BACKEND) not in sys.path:
     sys.path.insert(0, str(_BACKEND))
 
-from app.modules.crawler.rendering.browser_pool import BrowserPool
+try:
+    import crawl_site as vendor_crawl_site  # noqa: E402
+except ImportError:
+    from . import vendor_fallback as vendor_crawl_site
 
 DEFAULT_MAX_PAGES = 100
 MAX_PAGES = 500
@@ -186,17 +191,32 @@ _BOILERPLATE_SELECTORS = [
     "[class*='modal']",
 ]
 
+# Page-role classification rules (checked in order). Auth pages are excluded from site scoring.
+_PAGE_ROLE_RULES = [
+    ("auth", r"sign-?in|log-?in|register"),
+    ("policy", r"privacy|terms|refund"),
+    ("location_service", r"-in-[a-z-]+/?$"),
+]
+
+
+def _classify_page_role(url: str) -> str:
+    """Classify a page's role by URL pattern. Returns one of: auth, policy, location_service, other."""
+    path = urlparse(url).path.lower()
+    for role, pattern in _PAGE_ROLE_RULES:
+        if re.search(pattern, path):
+            return role
+    return "other"
+
 _ANSWERABLE_RE = re.compile(r"\b\d+(?:[.,]\d+)?%?\b|\b(is|are|was|were|means|refers to)\b", re.IGNORECASE)
 _QUESTION_RE = re.compile(r"^(what|how|why|when|where|who|which|can|does|do|is|are|should|will)\b", re.IGNORECASE)
-
 
 def _extract_main_content(soup: Any, full_word_count: int) -> tuple[Any, str, int]:
     """Return (main_element, method, removed_element_count).
 
     Prefers <main>/<article>; otherwise removes common boilerplate selectors and
-    keeps the result only if it retains a substantial share of the text. Falls
-    back to the full document. This is a heuristic, not a full readability
-    algorithm; limitations are documented in the report.
+    detects repeated DOM subtrees (by content hash) for sites without footer
+    tags. Keeps the result only if it retains a substantial share of the text.
+    Falls back to the full document.
     """
     main_el = soup.find("main")
     if main_el is None:
@@ -210,6 +230,19 @@ def _extract_main_content(soup: Any, full_word_count: int) -> tuple[Any, str, in
         for el in filtered.select(selector):
             removed += 1
             el.decompose()
+    # Detect repeated DOM subtrees by content hash (for sites without footer/nav tags).
+    # Subtrees whose text hash appears more than once are removed (keep first occurrence).
+    seen_hashes: set[str] = set()
+    for tag in filtered.find_all(["div", "section", "header", "aside", "span"]):
+        text = " ".join(tag.stripped_strings)
+        if len(text) < 20:
+            continue
+        h = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        if h in seen_hashes:
+            tag.decompose()
+            removed += 1
+        else:
+            seen_hashes.add(h)
     filtered_words = len(re.findall(r"\b[\w'-]+\b", _visible_text(str(filtered))))
     if removed > 0 and filtered_words >= 0.2 * max(full_word_count, 1):
         return filtered, "boilerplate_filtered", removed
@@ -271,7 +304,9 @@ def _content_depth(f: dict[str, Any]) -> float | None:
         score += 20
     elif main_wc >= 100:
         score += 10
-    answerable = f.get("answerable_block_count") or 0
+    answerable = int(f.get("answerable_block_count") or 0)
+    if not _evidence_ok(f, "answerable_block_samples"):
+        answerable = 0
     if answerable >= 3:
         score += 25
     elif answerable >= 1:
@@ -554,24 +589,39 @@ def extract_page_features(
             "loading": img.get("loading", "") or "",
         })
 
-    # self-contained answer blocks: paragraphs of 40-170 words with a stat or definition
-    answer_blocks = sum(
-        40 <= c <= 170 and bool(re.search(r"\b\d+(?:[.,]\d+)?%?\b|\b(is|are|means|refers to)\b", p))
-        for c, p in zip(paragraph_word_counts, paragraphs)
-    )
+    # self-contained answer blocks: paragraphs of 40-170 words with a stat or definition.
+    # Each heuristic signal also keeps concrete samples; scoring credits a signal
+    # only when at least one sample is recorded (evidence-gated scoring).
+    answer_block_pattern = re.compile(r"\b\d+(?:[.,]\d+)?%?\b|\b(is|are|means|refers to)\b")
+    answer_blocks = 0
+    answer_block_samples: list[str] = []
+    for c, p in zip(paragraph_word_counts, paragraphs):
+        if 40 <= c <= 170 and answer_block_pattern.search(p):
+            answer_blocks += 1
+            if len(answer_block_samples) < 5:
+                answer_block_samples.append(p[:300])
     # direct answer in first 60 words
     first_60 = " ".join(visible_text.split()[:60])
     direct_answer = bool(re.match(r"^(this|the|it|yes|no|[a-z]+ (is|are|was|were) )", first_60, re.I))
+    direct_answer_excerpt = first_60[:200]
     # attributed claims: explicit source attribution, not just keyword presence
-    attributed = bool(re.search(
+    attributed_pattern = re.compile(
         r"according to [A-Z][a-zA-Z]+|per (?:a |the )?(?:study|report|research|survey)|"
         r"\([A-Za-z][^)]*,\s*\d{4}\)|as (?:reported|noted|stated) by",
-        visible_text,
-    ))
+    )
+    attributed_matches = attributed_pattern.findall(visible_text)
+    attributed = bool(attributed_matches)
+    attributed_claim_samples = [m[:200] for m in attributed_matches[:3]]
     # definitions: "X is/are ..."
-    definitions = len(re.findall(r"\b\w[\w-]* (is|are|means|refers to) ", visible_text))
+    definition_pattern = re.compile(r"\b\w[\w-]* (?:is|are|means|refers to) ")
+    definition_matches = definition_pattern.findall(visible_text)
+    definitions = len(definition_matches)
+    definition_samples = [m[:120] for m in definition_matches[:3]]
     # unique numeric facts
-    unique_stats = len(set(re.findall(r"\b\d+(?:[.,]\d+)?%?", visible_text)))
+    stat_values = re.findall(r"\b\d+(?:[.,]\d+)?%?", visible_text)
+    unique_stats = len(set(stat_values))
+    unique_stat_samples = list(dict.fromkeys(stat_values))[:5]
+    external_citation_samples = [str(link)[:300] for link in external_links[:5]]
 
     # Author name and credentials: meta author or schema Person with jobTitle/credentials.
     author_name = author_meta.get("content", "").strip() if author_meta and author_meta.get("content") else ""
@@ -614,10 +664,15 @@ def extract_page_features(
         "word_count": word_count,
         "paragraph_count": paragraph_count,
         "answer_block_count": answer_blocks,
+        "answer_block_samples": answer_block_samples,
         "direct_answer_in_first_60": direct_answer,
+        "direct_answer_excerpt": direct_answer_excerpt,
         "attributed_claims": attributed,
+        "attributed_claim_samples": attributed_claim_samples,
         "definitions": definitions,
+        "definition_samples": definition_samples,
         "unique_stats": unique_stats,
+        "unique_stat_samples": unique_stat_samples,
         "short_paragraph_ratio": (sum(c <= 80 for c in paragraph_word_counts) / len(paragraph_word_counts)) if paragraph_word_counts else 0.0,
         "list_count": len(soup.find_all(["ul", "ol"])),
         "table_count": len(soup.find_all("table")),
@@ -628,6 +683,7 @@ def extract_page_features(
         "image_metadata": image_metadata[:50],
         "video_count": len(videos),
         "external_citation_count": len(external_links),
+        "external_citation_samples": external_citation_samples,
         "has_author": bool(author_name) or any({"author", "Person"}.intersection(set(e.get("types", []))) for e in schema_entities),
         "author_name": author_name,
         "author_credentials": author_credentials,
@@ -667,19 +723,55 @@ def extract_page_features(
 # 15 pts for direct answer in first 60 words, 15 pts for attributed claims,
 # 10 pts for 2+ definitions, 10 pts for 3+ unique stats,
 # 10 pts for 500+ words, 5 pts for 1000+ words.
+def _evidence_ok(f: dict[str, Any], sample_key: str) -> bool:
+    """Evidence gate for heuristic signals.
+
+    Feature dicts from extract_page_features carry a sample list per heuristic
+    signal. A signal earns points only when that list has at least one concrete
+    sample (the matched sentence, stat, or URL). Legacy feature dicts that do
+    not carry the sample key keep the previous behaviour.
+    """
+    if sample_key not in f:
+        return True
+    return bool(f.get(sample_key))
+
+
+def _gate_int(f: dict[str, Any], value: int, sample_key: str, name: str, gated: list[str]) -> int:
+    if not _evidence_ok(f, sample_key):
+        if value:
+            gated.append(name)
+        return 0
+    return value
+
+
+def _gate_bool(f: dict[str, Any], value: bool, sample_key: str, name: str, gated: list[str]) -> bool:
+    if not _evidence_ok(f, sample_key):
+        if value:
+            gated.append(name)
+        return False
+    return value
+
+
 def _citability(f: dict[str, Any]) -> dict[str, Any]:
+    gated: list[str] = []
+    answer_blocks = _gate_int(f, int(f["answer_block_count"]), "answer_block_samples", "answer_blocks", gated)
+    direct_answer = _gate_bool(f, bool(f["direct_answer_in_first_60"]), "direct_answer_excerpt", "direct_answer", gated)
+    attributed = _gate_bool(f, bool(f["attributed_claims"]), "attributed_claim_samples", "attributed_claims", gated)
+    definitions = _gate_int(f, int(f["definitions"]), "definition_samples", "definitions", gated)
+    unique_stats = _gate_int(f, int(f["unique_stats"]), "unique_stat_samples", "unique_stats", gated)
+
     score = 0
-    if f["answer_block_count"] >= 1:
+    if answer_blocks >= 1:
         score += 20
-    if f["answer_block_count"] >= 3:
+    if answer_blocks >= 3:
         score += 15
-    if f["direct_answer_in_first_60"]:
+    if direct_answer:
         score += 15
-    if f["attributed_claims"]:
+    if attributed:
         score += 15
-    if f["definitions"] >= 2:
+    if definitions >= 2:
         score += 10
-    if f["unique_stats"] >= 3:
+    if unique_stats >= 3:
         score += 10
     if f["word_count"] >= 500:
         score += 10
@@ -687,17 +779,36 @@ def _citability(f: dict[str, Any]) -> dict[str, Any]:
         score += 5
     score = max(0, min(100, score))
     recs = []
-    if f["answer_block_count"] == 0:
+    if answer_blocks == 0:
         recs.append("Add concise, self-contained answer passages (40-170 words).")
-    if not f["direct_answer_in_first_60"]:
+    if not direct_answer:
         recs.append("Put the direct answer in the first 60 words.")
-    if not f["attributed_claims"]:
+    if not attributed:
         recs.append("Attribute specific claims to sources.")
-    if f["definitions"] < 2:
+    if definitions < 2:
         recs.append("Use 'X is/are ...' definitions.")
-    if f["unique_stats"] < 3:
+    if unique_stats < 3:
         recs.append("Include unique, sourced data points.")
-    return {"score": float(score), "evidence": {"answer_blocks": f["answer_block_count"], "direct_answer": f["direct_answer_in_first_60"], "attributed": f["attributed_claims"], "stats": f["unique_stats"]}, "recommendations": recs}
+    samples = {
+        "answer_blocks": list(f.get("answer_block_samples") or [])[:2],
+        "direct_answer": (f.get("direct_answer_excerpt") or "")[:160] if direct_answer else "",
+        "attributed_claims": list(f.get("attributed_claim_samples") or [])[:2],
+        "definitions": list(f.get("definition_samples") or [])[:2],
+        "stats": list(f.get("unique_stat_samples") or [])[:3],
+    }
+    return {
+        "score": float(score),
+        "evidence": {
+            "answer_blocks": answer_blocks,
+            "direct_answer": direct_answer,
+            "attributed": attributed,
+            "definitions": definitions,
+            "stats": unique_stats,
+            "samples": samples,
+        },
+        "recommendations": recs,
+        "gated_signals": gated,
+    }
 
 
 # Structural readability: heading hierarchy, question headings, short paragraphs,
@@ -773,17 +884,19 @@ def _multimodal(f: dict[str, Any]) -> dict[str, Any]:
 # up to 32 pts for external citations (8 each, max 4), 15 pts for recognized
 # schema types, 15 pts for sameAs links, 10 pts for 5+ external citations.
 def _authority(f: dict[str, Any]) -> dict[str, Any]:
+    gated: list[str] = []
+    citations = _gate_int(f, int(f["external_citation_count"]), "external_citation_samples", "external_citations", gated)
     score = 0
     if f["has_author"]:
         score += 20
     if f["has_publication_date"]:
         score += 15
-    score += min(f["external_citation_count"], 4) * 8
+    score += min(citations, 4) * 8
     if any({"Organization", "LocalBusiness", "Person", "Article", "FAQPage"}.intersection(f["schema_types"])):
         score += 15
     if f["schema_has_same_as"]:
         score += 15
-    if f["external_citation_count"] >= 5:
+    if citations >= 5:
         score += 10
     score = max(0, min(100, score))
     recs = []
@@ -791,11 +904,22 @@ def _authority(f: dict[str, Any]) -> dict[str, Any]:
         recs.append("Identify the author/expert with credentials.")
     if not f["has_publication_date"]:
         recs.append("Add publication/last-updated dates.")
-    if f["external_citation_count"] == 0:
+    if citations == 0:
         recs.append("Cite primary/external sources.")
     if not f["schema_has_same_as"]:
         recs.append("Add sameAs/entity schema.")
-    return {"score": float(score), "evidence": {"has_author": f["has_author"], "has_date": f["has_publication_date"], "external_citations": f["external_citation_count"], "schema_types": f["schema_types"]}, "recommendations": recs}
+    return {
+        "score": float(score),
+        "evidence": {
+            "has_author": f["has_author"],
+            "has_date": f["has_publication_date"],
+            "external_citations": citations,
+            "schema_types": f["schema_types"],
+            "citation_samples": list(f.get("external_citation_samples") or [])[:3],
+        },
+        "recommendations": recs,
+        "gated_signals": gated,
+    }
 
 
 # Technical accessibility: amount of content available without JavaScript and
@@ -861,6 +985,8 @@ def _schema_analysis(f: dict[str, Any]) -> dict[str, Any]:
 # 20 pts for 5+ external citations, 20 pts for Organization/Person schema,
 # 20 pts for HTTPS + noindex absence + canonical present.
 def _eeat(f: dict[str, Any]) -> dict[str, Any]:
+    gated: list[str] = []
+    citations = _gate_int(f, int(f["external_citation_count"]), "external_citation_samples", "external_citations", gated)
     score = 0
     recs = []
     if f["author_credentials"] or f["has_author"]:
@@ -871,9 +997,9 @@ def _eeat(f: dict[str, Any]) -> dict[str, Any]:
         score += 20
     else:
         recs.append("Add publication and last-updated dates.")
-    if f["external_citation_count"] >= 5:
+    if citations >= 5:
         score += 20
-    elif f["external_citation_count"] >= 1:
+    elif citations >= 1:
         score += 10
     else:
         recs.append("Cite authoritative external sources.")
@@ -890,7 +1016,7 @@ def _eeat(f: dict[str, Any]) -> dict[str, Any]:
         if "noindex" in (f.get("robots_meta") or "").lower():
             recs.append("Remove noindex from pages you want AI engines to cite.")
     score = max(0, min(100, score))
-    return {"score": float(score), "evidence": {"has_author": f["has_author"], "author_credentials": f["author_credentials"], "has_date": f["has_publication_date"], "external_citations": f["external_citation_count"], "schema_types": f["schema_types"], "canonical": bool(f.get("canonical")), "robots_noindex": "noindex" in (f.get("robots_meta") or "").lower()}, "recommendations": recs}
+    return {"score": float(score), "evidence": {"has_author": f["has_author"], "author_credentials": f["author_credentials"], "has_date": f["has_publication_date"], "external_citations": citations, "schema_types": f["schema_types"], "canonical": bool(f.get("canonical")), "robots_noindex": "noindex" in (f.get("robots_meta") or "").lower()}, "recommendations": recs, "gated_signals": gated}
 
 
 def score_page(f: dict[str, Any], skip_dimensions: set[str] | None = None) -> dict[str, Any]:
@@ -927,6 +1053,7 @@ def score_page(f: dict[str, Any], skip_dimensions: set[str] | None = None) -> di
         recs.extend(v.get("recommendations", []))
     scored_core = [k for k in WEIGHTS if dims.get(k) is not None]
     missing_core = [k for k in WEIGHTS if dims.get(k) is None]
+    gated_signals = sorted({s for v in cats.values() for s in (v.get("gated_signals") or [])})
     return {
         "score": page_score,
         "categories": cats,
@@ -936,6 +1063,7 @@ def score_page(f: dict[str, Any], skip_dimensions: set[str] | None = None) -> di
         "missing_dimensions": sorted(missing_core),
         "score_partial": len(scored_core) < len(WEIGHTS),
         "content_depth_score": dims.get("content_depth"),
+        "gated_signals": gated_signals,
     }
 
 
@@ -1135,8 +1263,8 @@ def _heuristic_platform_readiness(pages: list[dict[str, Any]]) -> dict[str, Any]
     ) * 100
     engines = {}
     for name in ("Google AIO", "ChatGPT", "Perplexity", "Gemini", "Copilot"):
-        engines[name] = round(min(100, base), 1)
-    return {"status": "heuristic", "engines": engines, "evidence": agg}
+        engines[name] = None
+    return {"status": "not_measured", "engines": engines, "evidence": agg}
 
 
 def _dataforseo_chatgpt_readiness(start_url: str) -> dict[str, Any] | None:
@@ -1176,14 +1304,19 @@ def check_ai_platform_readiness(start_url: str, pages: list[dict[str, Any]]) -> 
     heuristic = _heuristic_platform_readiness(pages)
     dfs = _dataforseo_chatgpt_readiness(start_url)
     engines = dict(heuristic.get("engines", {}))
-    status = heuristic.get("status", "heuristic")
+    status = "not_measured"
+    chatgpt_query = start_url
     if dfs and dfs.get("status") == "measured":
         engines["ChatGPT"] = dfs["chatgpt_score"]
-        status = "measured+heuristic"
+        status = "measured+not_measured"
+        engines["ChatGPT"] = dfs.get("chatgpt_score")
+    else:
+        engines["ChatGPT"] = None
     return {
         "status": status,
         "engines": engines,
         "dataforseo": dfs,
+        "chatgpt_query": chatgpt_query,
         "evidence": heuristic.get("evidence"),
     }
 
@@ -1654,9 +1787,6 @@ async def _crawl_worker(
         try:
             if url is _STOP:
                 return
-            if url in seen:
-                queue.task_done()
-                continue
             # Atomic max_pages claim: count claimed pages including skipped/failed.
             async with claim_lock:
                 if claimed_count[0] >= max_pages:
@@ -1753,6 +1883,13 @@ async def _crawl_worker(
                 features["non_html_render"] = non_html_render
                 features["content_source"] = content_source
                 features["technical_source"] = technical_source
+                # Canonical-based dedup (Approach B): skip if canonical already seen.
+                canonical = features.get("canonical")
+                if canonical and canonical != final_url and canonical in seen:
+                    skipped = True
+                    skip_reason = "duplicate canonical URL"
+                elif canonical:
+                    seen.add(canonical)
 
             page_result = {
                 "url": final_url,
@@ -1792,9 +1929,12 @@ async def _crawl_worker(
                         root_host = urlparse(url).netloc
                         for a in soup.find_all("a", href=True):
                             href = urljoin(final_url, a["href"]).split("#")[0]
-                            if _same_host(href, root_host) and href not in seen:
-                                queue.put_nowait(href)
+                            normalized_href = vendor_crawl_site.normalize_url(href) or href
+                            if _same_host(href, root_host) and normalized_href not in seen:
+                                seen.add(normalized_href)
+                                queue.put_nowait(normalized_href)
         except Exception:  # noqa: BLE001
+            logger.exception("GEO crawl worker failed for %s", url)
             results.append({"url": url, "status_code": 0, "features": None, "skipped": True, "skip_reason": "worker_exception"})
         finally:
             queue.task_done()
@@ -1825,7 +1965,9 @@ async def crawl_site_simple(
         asyncio.create_task(_crawl_worker(queue, seen, results, claim_lock, claimed_count, max_pages, browser_sem, http_sem))
         for _ in range(max(1, concurrency))
     ]
-    queue.put_nowait(start_url)
+    normalized_start = vendor_crawl_site.normalize_url(start_url) or start_url
+    seen.add(normalized_start)
+    queue.put_nowait(normalized_start)
     await queue.join()
     for _ in workers:
         queue.put_nowait(_STOP)
@@ -1834,11 +1976,162 @@ async def crawl_site_simple(
 
 
 # ---------------------------------------------------------------------------
-# Report
+# Curated summary (evidence-first view for API/UI consumers)
 # ---------------------------------------------------------------------------
+
+GRADE_THRESHOLDS = [(90.0, "A"), (75.0, "B"), (60.0, "C"), (40.0, "D"), (0.0, "F")]
+SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2}
+
+# (regex matched against a recommendation text, issue id, title, severity)
+ISSUE_CATALOG: list[tuple[str, str, str, str]] = [
+    (r"^Add concise, self-contained answer passages", "missing_answer_passages", "No concise, quotable answer passages", "high"),
+    (r"^Put the direct answer in the first 60 words", "answer_buried", "Direct answer not in the first 60 words", "high"),
+    (r"^Attribute specific claims to sources", "claims_unattributed", "Claims are not attributed to sources", "medium"),
+    (r"^Use 'X is/are", "no_clear_definitions", "No clear 'X is ...' definitions", "medium"),
+    (r"^Include unique, sourced data points", "no_unique_statistics", "No unique data points/statistics", "medium"),
+    (r"^Use question-based H2/H3 headings", "no_question_headings", "No question-based headings", "medium"),
+    (r"^Shorten paragraphs", "long_paragraphs", "Paragraphs too long for AI parsing", "low"),
+    (r"^Add lists or tables", "no_lists_or_tables", "No lists or tables for structured data", "low"),
+    (r"^Add alt text to", "images_missing_alt", "Images missing alt text", "medium"),
+    (r"^Add relevant images/video", "no_media", "No images or video", "low"),
+    (r"^(Identify the author/expert|Declare an expert author)", "missing_author", "Author/credentials not identified", "medium"),
+    (r"^Add publication(/| and )last-updated dates", "missing_dates", "No publication/updated dates", "medium"),
+    (r"^(Cite primary/external sources|Cite authoritative external sources)", "no_citations", "No external source citations", "medium"),
+    (r"^Add sameAs(/entity schema| links to authoritative profiles)", "missing_sameas", "No sameAs entity links", "medium"),
+    (r"^Server-render more content", "js_only_content", "Little content available without JavaScript", "high"),
+    (r"^Reduce redirect chains", "long_redirect_chain", "Long redirect chains", "medium"),
+    (r"^(Fix invalid JSON-LD|Repair \d+ JSON-LD parse error)", "invalid_schema", "Invalid JSON-LD schema", "high"),
+    (r"^(Add JSON-LD schema|Add Organization or Article schema)", "missing_schema", "No JSON-LD schema", "high"),
+    (r"^Add a canonical URL", "missing_canonical", "No canonical URL", "medium"),
+    (r"^Remove noindex", "noindex_page", "Page is noindex", "high"),
+]
+
+
+def _issue_meta(rec: str, dimension: str, dim_score: float | None) -> dict[str, Any]:
+    for pattern, issue_id, title, severity in ISSUE_CATALOG:
+        if re.search(pattern, rec, re.I):
+            return {"id": issue_id, "title": title, "severity": severity}
+    normalized = re.sub(r"\d+", "#", rec).strip().lower()
+    slug = re.sub(r"[^a-z0-9]+", "_", normalized).strip("_")[:60] or "other"
+    score = 100.0 if dim_score is None else float(dim_score)
+    severity = "high" if score < 50 else "medium" if score < 75 else "low"
+    return {"id": f"{dimension}:{slug}", "title": rec, "severity": severity}
+
+
+def compute_summary(result: dict[str, Any]) -> dict[str, Any]:
+    """Short, evidence-first view of an audit result.
+
+    Per-page evidence stays in result["pages"]; this block groups the
+    recommendations into ranked issues with affected page counts, shows
+    confidence in the score (coverage + partial scores + gated signals), and
+    lists what was not assessed.
+    """
+    pages = [p for p in (result.get("pages") or []) if isinstance(p, dict)]
+    scored = [p for p in pages if p.get("score") is not None]
+    coverage = result.get("coverage") or {}
+    pages_discovered = int(coverage.get("pages_discovered") or len(pages))
+    pages_analyzed = int(coverage.get("pages_analyzed") or len(scored))
+    pages_failed = int(coverage.get("pages_failed") or 0)
+    score = result.get("score")
+    grade = next((g for t, g in GRADE_THRESHOLDS if score is not None and float(score) >= t), None)
+
+    partial_pages = sum(1 for p in scored if p.get("score_partial"))
+    gated_pages = sum(1 for p in scored if p.get("gated_signals"))
+    gated_signals = sorted({s for p in scored for s in (p.get("gated_signals") or [])})
+    analyzed_ratio = pages_analyzed / pages_discovered if pages_discovered else 0.0
+    if analyzed_ratio >= 0.8 and partial_pages == 0 and gated_pages == 0:
+        confidence_level = "high"
+    elif analyzed_ratio >= 0.5:
+        confidence_level = "medium"
+    else:
+        confidence_level = "low"
+
+    issues: dict[str, dict[str, Any]] = {}
+    issue_pages: dict[str, set[str]] = {}
+    for page in scored:
+        for dim, cat in (page.get("categories") or {}).items():
+            if not isinstance(cat, dict):
+                continue
+            dim_score = cat.get("score")
+            for rec in cat.get("recommendations") or []:
+                meta = _issue_meta(rec, dim, dim_score)
+                entry = issues.get(meta["id"])
+                if entry is None:
+                    entry = issues[meta["id"]] = {
+                        "id": meta["id"],
+                        "title": meta["title"],
+                        "severity": meta["severity"],
+                        "dimension": dim,
+                        "affected_pages": 0,
+                        "affected_urls": [],
+                        "fix": rec,
+                        "evidence": None,
+                    }
+                # The same issue can be emitted by several dimensions on one
+                # page (e.g. missing author in authority + eeat); count each
+                # page once per issue.
+                seen = issue_pages.setdefault(meta["id"], set())
+                url = page.get("url")
+                if url not in seen:
+                    seen.add(url)
+                    entry["affected_pages"] += 1
+                    if len(entry["affected_urls"]) < 5:
+                        entry["affected_urls"].append(url)
+                if entry["evidence"] is None:
+                    entry["evidence"] = {
+                        "url": page.get("url"),
+                        "dimension_score": dim_score,
+                        "observed": cat.get("evidence") or {},
+                    }
+    top_issues = sorted(
+        issues.values(),
+        key=lambda i: (SEVERITY_ORDER.get(i["severity"], 3), -i["affected_pages"], i["id"]),
+    )
+    for issue in top_issues:
+        issue["share_of_pages"] = round(issue["affected_pages"] / pages_analyzed * 100, 1) if pages_analyzed else None
+
+    dimensions = {k: v for k, v in (result.get("score_dimensions") or {}).items() if v is not None}
+    weakest = sorted(dimensions, key=lambda k: dimensions[k])[:3]
+
+    not_assessed = ["external_platforms"] if not result.get("external_checks_enabled") else []
+    if (result.get("ai_platform_readiness") or {}).get("status") == "not_measured":
+        not_assessed.append("ai_platform_readiness (not measured per engine)")
+
+    return {
+        "score": score,
+        "grade": grade,
+        "confidence": {
+            "level": confidence_level,
+            "pages_analyzed": pages_analyzed,
+            "pages_discovered": pages_discovered,
+            "pages_failed": pages_failed,
+            "partial_score_pages": partial_pages,
+            "pages_with_gated_signals": gated_pages,
+            "gated_signals": gated_signals,
+        },
+        "dimension_scores": dimensions,
+        "weakest_dimensions": weakest,
+        "top_issues": top_issues[:10],
+        "total_issues_found": len(top_issues),
+        "not_assessed": not_assessed,
+        "caveats": [
+            "Score is heuristic prioritization, not a predicted citation rate.",
+            "A heuristic signal earns no points unless a concrete evidence sample was recorded.",
+        ],
+    }
+
 
 def generate_report(data: dict[str, Any]) -> str:
     lines = ["# GEO-ANALYSIS.md", "", f"**URL:** {data.get('start_url')}", f"**GEO Readiness Score: {data.get('score')}/100**", ""]
+    summary = data.get("summary") or {}
+    if summary:
+        conf = summary.get("confidence") or {}
+        lines += ["## Summary", f"- grade: {summary.get('grade')}  confidence: {conf.get('level')}  ({conf.get('pages_analyzed')}/{conf.get('pages_discovered')} pages scored)"]
+        if summary.get("weakest_dimensions"):
+            lines.append(f"- weakest dimensions: {', '.join(str(d) for d in summary['weakest_dimensions'])}")
+        for issue in summary.get("top_issues") or []:
+            lines.append(f"- [{issue.get('severity')}] {issue.get('title')} — {issue.get('affected_pages')} page(s) — {issue.get('fix')}")
+        lines.append("")
     lines.append("## Score dimensions")
     for k, v in (data.get("score_dimensions") or {}).items():
         lines.append(f"- {k}: {v}")
@@ -2004,6 +2297,8 @@ class GeoCheckService:
                     "technical_source": p.get("technical_source"),
                 })
                 continue
+            if _classify_page_role(p.get("url", "")) == "auth":
+                continue  # exclude auth pages entirely from scoring
             if p.get("render_fallback"):
                 pages_rendered_fallback += 1
 
@@ -2038,6 +2333,7 @@ class GeoCheckService:
                 "scored_dimensions": scored.get("scored_dimensions"),
                 "missing_dimensions": scored.get("missing_dimensions"),
                 "score_partial": scored.get("score_partial"),
+                "gated_signals": scored.get("gated_signals") or [],
                 # Phase 1 raw/rendered provenance (nested to avoid duplication)
                 "provenance": {
                     "raw_word_count": p.get("raw_word_count"),
@@ -2065,6 +2361,17 @@ class GeoCheckService:
             scored_pages.append(entry)
 
         # Phase 4: content duplicate detection (exact + near-duplicate groups).
+        # Repeated titles: group pages by title and report any group larger than one.
+        title_groups: dict[str, list[str]] = {}
+        for p in scored_pages:
+            t = (p.get("title") or "").strip()
+            if t:
+                title_groups.setdefault(t, []).append(p.get("url"))
+        repeated_titles = [
+            {"title": t, "urls": urls}
+            for t, urls in title_groups.items()
+            if len(urls) > 1
+        ]
         dup_groups = _detect_content_duplicates(pages)
         dup_by_url = {
             p["url"]: {
@@ -2127,13 +2434,15 @@ class GeoCheckService:
             "skipped_pages": skipped_pages,
             # Phase 4: content duplicate detection (exact + near-duplicate groups).
             "near_duplicate_groups": dup_groups,
+            "repeated_titles": repeated_titles,
             "metrics": site_metrics,
             "llms_txt": llms,
             "ai_crawler_access": crawler_access,
             "ai_platform_readiness": platform_readiness,
             "external_platforms": external_results,
-            "external_checks_enabled": bool(platforms),
+            # "external_checks_enabled": bool(platforms),
         }
+        result["summary"] = compute_summary(result)
         result["report_markdown"] = generate_report(result)
         if on_event:
             on_event("audit_completed", {"score": site_score})

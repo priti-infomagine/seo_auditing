@@ -56,6 +56,11 @@ def _patch_service(service):
     patches = [
         patch.object(service, "_build_seo_map", new_callable=AsyncMock, return_value={}),
         patch(
+            "app.modules.separate_checks.redirect_check.service.audit_url_redirects_playwright",
+            new_callable=AsyncMock,
+            side_effect=RuntimeError("playwright unavailable in test"),
+        ),
+        patch(
             "app.modules.separate_checks.redirect_check.service.validate_url_ssrf",
             return_value=None,
         ),
@@ -165,6 +170,11 @@ def _patch_service(service):
     )
     patches = [
         patch.object(service, "_build_seo_map", new_callable=AsyncMock, return_value={}),
+        patch(
+            "app.modules.separate_checks.redirect_check.service.audit_url_redirects_playwright",
+            new_callable=AsyncMock,
+            side_effect=RuntimeError("playwright unavailable in test"),
+        ),
         patch(
             "app.modules.separate_checks.redirect_check.service.validate_url_ssrf",
             return_value=None,

@@ -400,11 +400,11 @@ async def test_auto_deep_tracking_finds_position_53(
     )
     call = fake_serp_client.calls[0]
     assert call["depth"] == 100  # API call uses full depth
-    assert call["find_targets_in"] == ["organic"]
-    assert call["stop_crawl_on_match"] == [
-        {"match_value": "example.com", "match_type": "with_subdomains"}
-    ]
-    assert call["target_search_mode"] == "any"
+    # Google live advanced rejects stop_crawl_on_match and the
+    # target-search parameters that require it (40501).
+    assert call["find_targets_in"] is None
+    assert call["stop_crawl_on_match"] is None
+    assert call["target_search_mode"] is None
 
 
 @pytest.mark.asyncio

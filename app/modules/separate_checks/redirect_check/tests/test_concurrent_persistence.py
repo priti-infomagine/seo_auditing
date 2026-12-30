@@ -11,11 +11,18 @@ import uuid
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
+from contextlib import asynccontextmanager
+
 import pytest
 
 from app.modules.separate_checks.redirect_check.service import ProgressTracker, RedirectCheckService
 from app.modules.streaming_audit.models.streaming_audit_run import StreamingAuditStatus
 from app.modules.streaming_audit.services.streaming_audit_service import StreamingAuditService
+
+
+@asynccontextmanager
+async def _no_browser_page(config):
+    yield None
 
 
 class ConcurrentTrackingSession:
@@ -106,6 +113,11 @@ def _patch_dependencies(service, test_urls, mock_adapter_cls, MockBrowser):
     patches = [
         patch.object(service, "_build_seo_map", new_callable=AsyncMock, return_value={}),
         patch(
+            "app.modules.separate_checks.redirect_check.service.audit_url_redirects_playwright",
+            new_callable=AsyncMock,
+            side_effect=RuntimeError("playwright unavailable in test"),
+        ),
+        patch(
             "app.modules.separate_checks.redirect_check.service.fetch_chain",
             side_effect=_make_fetch_chain_side_effect(test_urls),
         ),
@@ -168,6 +180,11 @@ async def test_concurrent_url_checks_no_db_conflicts():
 
     with (
         patch.object(service, "_build_seo_map", new_callable=AsyncMock, return_value={}),
+        patch(
+            "app.modules.separate_checks.redirect_check.service.audit_url_redirects_playwright",
+            new_callable=AsyncMock,
+            side_effect=RuntimeError("playwright unavailable in test"),
+        ),
         patch(
             "app.modules.separate_checks.redirect_check.service.fetch_chain",
             side_effect=_make_fetch_chain_side_effect(test_urls),
@@ -301,8 +318,13 @@ async def test_progress_counts_and_final_summary_are_consistent():
     with (
         patch.object(service, "_build_seo_map", new_callable=AsyncMock, return_value={}),
         patch(
+            "app.modules.separate_checks.redirect_check.service.audit_url_redirects_playwright",
+            new_callable=AsyncMock,
+            side_effect=RuntimeError("playwright unavailable in test"),
+        ),
+        patch(
             "app.modules.separate_checks.redirect_check.service.fetch_chain",
-            side_effect=side_effect,
+            side_effect=_make_fetch_chain_side_effect(test_urls),
         ),
         patch(
             "app.modules.separate_checks.redirect_check.service.probe_soft_404",
@@ -379,6 +401,11 @@ async def test_persistence_failure_sets_partial_status_and_continues():
 
     with (
         patch.object(service, "_build_seo_map", new_callable=AsyncMock, return_value={}),
+        patch(
+            "app.modules.separate_checks.redirect_check.service.audit_url_redirects_playwright",
+            new_callable=AsyncMock,
+            side_effect=RuntimeError("playwright unavailable in test"),
+        ),
         patch(
             "app.modules.separate_checks.redirect_check.service.fetch_chain",
             side_effect=_make_fetch_chain_side_effect(test_urls),

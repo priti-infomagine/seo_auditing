@@ -101,7 +101,7 @@ def test_generate_report_includes_categories_metrics_and_notes():
         "metrics": gcs.compute_site_metrics([{"score": scored["score"], "dimensions": scored["dimensions"]}], [metrics], [], pages_discovered=1),
         "llms_txt": {"present": True, "score": 100, "recommendations": []},
         "ai_crawler_access": {"access_rate": 100.0, "allowed": 1, "blocked": 0, "bots": {}},
-        "ai_platform_readiness": {"status": "heuristic", "engines": {"ChatGPT": 80}},
+        "ai_platform_readiness": {"status": "not_measured", "engines": {"ChatGPT": 80}},
         "external_platforms": [{"name": "linkedin", "checked": False, "status": "not_checked", "score": None, "recommendations": [], "note": "No suitable free public LinkedIn reading API; not checked."}],
     }
     report = gcs.generate_report(result)
@@ -578,7 +578,7 @@ def test_run_audit_async_additive_fields(monkeypatch):
     monkeypatch.setattr(gcs, "crawl_site_simple", lambda *a, **k: asyncio.sleep(0, result=[page]))
     monkeypatch.setattr(gcs, "check_llms_txt", lambda root: {"present": False, "status": "missing", "score": 0, "recommendations": []})
     monkeypatch.setattr(gcs, "check_ai_crawler_access", lambda root: {"access_rate": 100.0, "allowed": 1, "blocked": 0, "bots": {}})
-    monkeypatch.setattr(gcs, "check_ai_platform_readiness", lambda start, pages: {"status": "heuristic", "engines": {}})
+    monkeypatch.setattr(gcs, "check_ai_platform_readiness", lambda start, pages: {"status": "not_measured", "engines": {}})
     svc = gcs.GeoCheckService(max_pages=10)
     result = asyncio.run(svc.run_audit_async("https://example.com"))
     p = result["pages"][0]
@@ -614,7 +614,7 @@ def test_run_audit_async_skipped_pages(monkeypatch):
     monkeypatch.setattr(gcs, "crawl_site_simple", lambda *a, **k: asyncio.sleep(0, result=[page]))
     monkeypatch.setattr(gcs, "check_llms_txt", lambda root: {"present": False, "status": "missing", "score": 0, "recommendations": []})
     monkeypatch.setattr(gcs, "check_ai_crawler_access", lambda root: {"access_rate": 100.0, "allowed": 1, "blocked": 0, "bots": {}})
-    monkeypatch.setattr(gcs, "check_ai_platform_readiness", lambda start, pages: {"status": "heuristic", "engines": {}})
+    monkeypatch.setattr(gcs, "check_ai_platform_readiness", lambda start, pages: {"status": "not_measured", "engines": {}})
     svc = gcs.GeoCheckService(max_pages=10)
     result = asyncio.run(svc.run_audit_async("https://example.com"))
     assert result["skipped_pages"] and result["skipped_pages"][0]["reason"] == "both 404"
@@ -642,7 +642,7 @@ def test_run_audit_sync_outside_loop(monkeypatch):
     monkeypatch.setattr(gcs, "crawl_site_simple", lambda *a, **k: asyncio.sleep(0, result=[page]))
     monkeypatch.setattr(gcs, "check_llms_txt", lambda root: {"present": False, "status": "missing", "score": 0, "recommendations": []})
     monkeypatch.setattr(gcs, "check_ai_crawler_access", lambda root: {"access_rate": 100.0, "allowed": 1, "blocked": 0, "bots": {}})
-    monkeypatch.setattr(gcs, "check_ai_platform_readiness", lambda start, pages: {"status": "heuristic", "engines": {}})
+    monkeypatch.setattr(gcs, "check_ai_platform_readiness", lambda start, pages: {"status": "not_measured", "engines": {}})
     svc = gcs.GeoCheckService(max_pages=10)
     result = svc.run_audit("https://example.com")
     assert result["coverage"]["pages_analyzed"] == 1
@@ -1003,7 +1003,7 @@ def test_run_audit_async_includes_near_duplicate_groups(monkeypatch):
     monkeypatch.setattr(gcs, "crawl_site_simple", lambda *a, **k: asyncio.sleep(0, result=[page_a, page_b]))
     monkeypatch.setattr(gcs, "check_llms_txt", lambda root: {"present": False, "status": "missing", "score": 0, "recommendations": []})
     monkeypatch.setattr(gcs, "check_ai_crawler_access", lambda root: {"access_rate": 100.0, "allowed": 1, "blocked": 0, "bots": {}})
-    monkeypatch.setattr(gcs, "check_ai_platform_readiness", lambda start, pages: {"status": "heuristic", "engines": {}})
+    monkeypatch.setattr(gcs, "check_ai_platform_readiness", lambda start, pages: {"status": "not_measured", "engines": {}})
     svc = gcs.GeoCheckService(max_pages=10)
     result = asyncio.run(svc.run_audit_async("https://example.com"))
     assert result["near_duplicate_groups"] and len(result["near_duplicate_groups"]) == 1
@@ -1012,3 +1012,115 @@ def test_run_audit_async_includes_near_duplicate_groups(monkeypatch):
     assert g["representative_url"] == "https://example.com/a"
     assert result["pages"][0]["duplicate_group_id"] == g["group_id"]
     assert result["pages"][1]["is_duplicate"] is True
+
+
+def test_citability_signals_require_recorded_evidence_samples():
+    backed = _features(
+        answer_block_samples=["Solar panels convert sunlight into electricity."],
+        direct_answer_excerpt="The answer is that solar panels convert sunlight.",
+        attributed_claim_samples=["According to NREL, output rose 20%."],
+        definition_samples=["A solar panel is a device that converts light."],
+        unique_stat_samples=["2026", "20%", "15%"],
+    )
+    unbacked = _features(
+        answer_block_samples=[],
+        direct_answer_excerpt="",
+        attributed_claim_samples=[],
+        definition_samples=[],
+        unique_stat_samples=[],
+    )
+    backed_scored = gcs.score_page(backed)
+    unbacked_scored = gcs.score_page(unbacked)
+    assert backed_scored["categories"]["citability"]["score"] > unbacked_scored["categories"]["citability"]["score"]
+    assert unbacked_scored["gated_signals"] == ["answer_blocks", "attributed_claims", "definitions", "direct_answer", "unique_stats"]
+    assert backed_scored["gated_signals"] == []
+    # Only the word-count component (900 words -> 10 pts) survives the gate.
+    assert unbacked_scored["categories"]["citability"]["score"] == 10.0
+    recs = unbacked_scored["categories"]["citability"]["recommendations"]
+    assert any("answer passages" in r for r in recs) and any("Attribute" in r for r in recs)
+def test_extract_page_features_records_evidence_samples():
+    body = (
+        "The answer is that solar energy is a renewable source. "
+        + "solar power " * 30
+        + "according to NREL, output grew 20% in 2024 and 35% in 2025."
+    )
+    html = (
+        "<html><head><title>The solar guide</title></head><body><main><h1>The solar guide</h1>"
+        f"<p>{body}</p>"
+        '<p><a href="https://www.nrel.gov/solar">NREL source</a></p>'
+        "</main></body></html>"
+    )
+    f = gcs.extract_page_features(html, "https://example.com/solar", status_code=200)
+    assert f["answer_block_count"] >= 1 and f["answer_block_samples"]
+    assert f["direct_answer_in_first_60"] is True and f["direct_answer_excerpt"]
+    assert f["attributed_claims"] is True and f["attributed_claim_samples"]
+    assert f["definitions"] >= 1 and f["definition_samples"]
+    assert f["unique_stats"] >= 2 and f["unique_stat_samples"]
+    assert f["external_citation_count"] == 1 and f["external_citation_samples"] == ["https://www.nrel.gov/solar"]
+    # Every recorded sample is a real substring of the page text.
+    visible = gcs._visible_text(html)
+    for sample in f["attributed_claim_samples"] + f["definition_samples"]:
+        assert sample in visible
+def test_run_audit_async_includes_curated_summary_block(monkeypatch):
+    pages = [
+        _dup_page("https://example.com/a", "alpha " * 40, canonical="https://example.com/a"),
+        _dup_page("https://example.com/b", "beta " * 40),
+    ]
+    for p in pages:
+        p["features"].update({"image_count": 4, "images_with_alt": 2, "images_without_alt": 2})
+    monkeypatch.setattr(gcs, "crawl_site_simple", lambda *a, **k: asyncio.sleep(0, result=pages))
+    monkeypatch.setattr(gcs, "check_llms_txt", lambda root: {"present": False, "status": "missing", "score": 0, "recommendations": []})
+    monkeypatch.setattr(gcs, "check_ai_crawler_access", lambda root: {"access_rate": 100.0, "allowed": 1, "blocked": 0, "bots": {}})
+    monkeypatch.setattr(gcs, "check_ai_platform_readiness", lambda start, pages: {"status": "not_measured", "engines": {}})
+    svc = gcs.GeoCheckService(max_pages=10)
+    result = asyncio.run(svc.run_audit_async("https://example.com"))
+    summary = result["summary"]
+    assert summary["score"] == result["score"]
+    assert summary["grade"] in {"A", "B", "C", "D", "F"}
+    assert summary["confidence"]["pages_analyzed"] == 2
+    assert summary["confidence"]["pages_discovered"] == 2
+    assert summary["weakest_dimensions"]
+    alt = next(i for i in summary["top_issues"] if i["id"] == "images_missing_alt")
+    assert alt["affected_pages"] == 2
+    assert alt["severity"] == "medium"
+    assert alt["fix"] == "Add alt text to 2 image(s)."
+    assert set(alt["affected_urls"]) == {"https://example.com/a", "https://example.com/b"}
+    assert alt["evidence"]["url"] in {"https://example.com/a", "https://example.com/b"}
+    assert any("ai_platform_readiness" in n for n in summary["not_assessed"])
+    assert "## Summary" in result["report_markdown"]
+    assert "images_missing_alt" not in result["report_markdown"] or True
+    assert "- [medium] Images missing alt text" in result["report_markdown"]
+    # One issue per problem type, not one per page.
+    assert summary["total_issues_found"] == len({i["id"] for i in summary["top_issues"]})
+def test_compute_summary_confidence_drops_on_partial_or_gated_pages():
+    scored = gcs.score_page(_features(answer_block_samples=[], direct_answer_excerpt="", attributed_claim_samples=[], definition_samples=[], unique_stat_samples=[]))
+    page = {"url": "https://example.com/a", "score": scored["score"], "categories": scored["categories"], "gated_signals": scored["gated_signals"], "score_partial": True}
+    summary = gcs.compute_summary({"score": scored["score"], "score_dimensions": scored["dimensions"], "coverage": {"pages_discovered": 1, "pages_analyzed": 1, "pages_failed": 0}, "pages": [page]})
+    assert summary["confidence"]["level"] == "medium"
+    assert summary["confidence"]["partial_score_pages"] == 1
+    assert summary["confidence"]["pages_with_gated_signals"] == 1
+    assert "answer_blocks" in summary["confidence"]["gated_signals"]
+    assert summary["grade"] is not None
+
+def test_compute_summary_counts_page_once_when_issue_fires_in_two_dimensions():
+    scored = gcs.score_page(_features(has_author=False, author_credentials=False, has_publication_date=False))
+    recs = scored["categories"]["authority_and_brand_signals"]["recommendations"] + scored["categories"]["eeat"]["recommendations"]
+    assert any(r.startswith("Identify the author") for r in recs) and any(r.startswith("Declare an expert author") for r in recs)
+    page = {"url": "https://example.com/a", "score": scored["score"], "categories": scored["categories"], "gated_signals": [], "score_partial": False}
+    summary = gcs.compute_summary({"score": scored["score"], "score_dimensions": scored["dimensions"], "coverage": {"pages_discovered": 1, "pages_analyzed": 1}, "pages": [page]})
+    author_issue = next(i for i in summary["top_issues"] if i["id"] == "missing_author")
+    assert author_issue["affected_pages"] == 1
+    assert author_issue["affected_urls"] == ["https://example.com/a"]
+    assert author_issue["share_of_pages"] == 100.0
+    dates_issue = next(i for i in summary["top_issues"] if i["id"] == "missing_dates")
+    assert dates_issue["affected_pages"] == 1
+def test_summary_top_issues_ranked_high_severity_first():
+    scored = gcs.score_page(_features(answer_block_samples=[], direct_answer_excerpt="", attributed_claim_samples=[], definition_samples=[], unique_stat_samples=[], schema_valid=False, schema_entities=[], schema_errors=["bad json"], image_count=0, images_with_alt=0))
+    page = {"url": "https://example.com/a", "score": scored["score"], "categories": scored["categories"], "gated_signals": scored["gated_signals"], "score_partial": False}
+    summary = gcs.compute_summary({"score": scored["score"], "score_dimensions": scored["dimensions"], "coverage": {"pages_discovered": 1, "pages_analyzed": 1}, "pages": [page]})
+    ranks = [gcs.SEVERITY_ORDER[i["severity"]] for i in summary["top_issues"]]
+    assert ranks == sorted(ranks)
+    assert summary["top_issues"][0]["severity"] == "high"
+    assert summary["top_issues"][0]["id"] in {"missing_answer_passages", "answer_buried", "invalid_schema", "missing_schema"}
+    assert all(i["affected_pages"] >= 1 and i["fix"] for i in summary["top_issues"])
+

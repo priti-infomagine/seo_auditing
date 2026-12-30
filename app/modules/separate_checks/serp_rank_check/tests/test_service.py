@@ -302,7 +302,7 @@ async def test_auto_deep_tracking_uses_api_depth_100(
 
 
 @pytest.mark.asyncio
-async def test_auto_deep_tracking_sends_crawl_params(
+async def test_auto_deep_tracking_does_not_send_unsupported_google_params(
     db_session, fake_serp_client
 ):
     fake_serp_client.set_response(
@@ -310,11 +310,11 @@ async def test_auto_deep_tracking_sends_crawl_params(
     )
     check, _ = await _do_check(db_session)
     call = fake_serp_client.calls[0]
-    assert call["find_targets_in"] == ["organic"]
-    assert call["stop_crawl_on_match"] == [
-        {"match_value": "example.com", "match_type": "with_subdomains"}
-    ]
-    assert call["target_search_mode"] == "any"
+    # Google live advanced rejects these with 40501; deep matching
+    # is done client-side from the depth-100 result set.
+    assert call["find_targets_in"] is None
+    assert call["stop_crawl_on_match"] is None
+    assert call["target_search_mode"] is None
     assert check.deep_tracking is True
     assert check.depth == 10  # user's depth preserved
 

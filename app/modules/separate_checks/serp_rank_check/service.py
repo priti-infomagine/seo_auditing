@@ -154,9 +154,11 @@ class SerpRankCheckService:
 
         When ``deep_tracking`` is ``True`` (set when a domain is
         provided), the search is performed to a maximum API depth
-        of 100 with ``stop_crawl_on_match`` and ``find_targets_in``
-        sent to DataForSEO so the provider stops as soon as the
-        target domain is matched.  The user's ``depth`` is preserved
+        of 100.  DataForSEO's Google live advanced endpoint rejects
+        ``stop_crawl_on_match`` (and the ``find_targets_in`` /
+        ``target_search_mode`` parameters that require it) with
+        40501, so the target is matched client-side from the
+        returned results instead.  The user's ``depth`` is preserved
         in the stored row for display; only the API call uses a
         deeper ``api_depth``.
 
@@ -224,16 +226,12 @@ class SerpRankCheckService:
         try:
             client = await get_serp_client()
 
+            # DataForSEO's Google live advanced endpoint rejects
+            # stop_crawl_on_match and the target-search parameters
+            # that require it (40501), so deep tracking is done
+            # client-side by requesting depth=100 and parsing the
+            # full result set.
             client_kwargs: dict[str, Any] = {}
-            if deep_tracking and normalized_domain:
-                client_kwargs["find_targets_in"] = ["organic"]
-                client_kwargs["stop_crawl_on_match"] = [
-                    {
-                        "match_value": normalized_domain,
-                        "match_type": "with_subdomains",
-                    }
-                ]
-                client_kwargs["target_search_mode"] = "any"
 
             body = await client.serp_google_organic_live_advanced(
                 keyword=normalized_keyword,
