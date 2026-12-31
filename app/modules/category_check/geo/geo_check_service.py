@@ -83,7 +83,7 @@ def fetch_text(url: str, timeout: int = 20) -> tuple[int, str]:
         return 0, ""
 
 
-def fetch_html(url: str, timeout: int = 20) -> tuple[int, str, str, list[str], str]:
+def fetch_html(url: str, timeout: int = 10) -> tuple[int, str, str, list[str], str]:
     """GET a URL and return (status, html, final_url, redirect_chain, content_type).
 
     The redirect chain captures every intermediate URL followed before landing on
@@ -1712,7 +1712,13 @@ async def _render_page_async(url: str) -> dict[str, Any]:
                 "error": "no browser page available",
             }
         try:
-            response = await page.goto(url, wait_until="networkidle", timeout=20000)
+            response = await page.goto(url, wait_until="domcontentloaded", timeout=15000)
+            # Give JS a brief moment to render, but don't wait for networkidle
+            # (which hangs on pages with analytics, ads, or long-polling).
+            try:
+                await page.wait_for_timeout(1500)
+            except Exception:  # noqa: BLE001
+                pass
             final_url = page.url
             redirect_chain: list[str] = []
             req = response.request if response else None
@@ -1749,7 +1755,99 @@ async def _render_page_async(url: str) -> dict[str, Any]:
 
 
 def _same_host(url: str, root_host: str) -> bool:
-    return urlparse(url).netloc == root_host
+    """Compare hosts, normalizing www. prefix."""
+    netloc = urlparse(url).netloc.lower()
+    root = root_host.lower()
+    if netloc.startswith("www."):
+        netloc = netloc[4:]
+    if root.startswith("www."):
+        root = root[4:]
+    return netloc == root
+
+
+def _fetch_sitemap_urls(root_url: str, max_urls: int = 500) -> list[str]:
+    """Try to discover URLs from common sitemap locations.
+
+    Checks /sitemap.xml, /sitemap_index.xml, /sitemap.xml.gz (skipped),
+    and robots.txt Sitemap: directives. Returns deduplicated same-host URLs.
+    """
+    root = root_url.rstrip("/")
+    parsed_root = urlparse(root)
+    root_host = parsed_root.netloc
+    candidates: list[str] = []
+    # robots.txt Sitemap directives
+    try:
+        robots_resp = requests.get(root + "/robots.txt", headers={"User-Agent": USER_AGENT}, timeout=10, allow_redirects=True)
+        if robots_resp.status_code == 200:
+            for line in robots_resp.text.splitlines():
+                line = line.strip()
+                if line.lower().startswith("sitemap:"):
+                    sm_url = line.split(":", 1)[1].strip() if ":" in line else ""
+                    if sm_url:
+                        candidates.append(sm_url)
+    except Exception:  # noqa: BLE001
+        pass
+    # Common sitemap locations
+    for path in ("/sitemap.xml", "/sitemap_index.xml", "/sitemap1.xml", "/sitemap/sitemap.xml"):
+        candidates.append(root + path)
+
+    urls: list[str] = []
+    seen: set[str] = set()
+    for sm_url in candidates:
+        if len(urls) >= max_urls:
+            break
+        try:
+            resp = requests.get(sm_url, headers={"User-Agent": USER_AGENT}, timeout=15, allow_redirects=True)
+            if resp.status_code != 200:
+                continue
+            text = resp.text or ""
+            # Extract <loc>...</loc> entries (handles sitemap index and regular sitemaps)
+            for match in re.finditer(r"<loc>\s*(.*?)\s*</loc>", text, re.I | re.S):
+                loc = match.group(1).strip()
+                if not loc:
+                    continue
+                if urlparse(loc).netloc.lower().replace("www.", "") != root_host.lower().replace("www.", ""):
+                    continue
+                try:
+                    norm = vendor_crawl_site.normalize_url(loc) or loc
+                except Exception:  # noqa: BLE001
+                    norm = loc
+                if norm not in seen:
+                    seen.add(norm)
+                    urls.append(norm)
+                if len(urls) >= max_urls:
+                    break
+            # If this was a sitemap index, the <loc> entries point to child sitemaps;
+            # fetch them too (one level deep).
+            if "<sitemapindex" in text.lower():
+                child_sitemaps = re.findall(r"<loc>\s*(.*?)\s*</loc>", text, re.I | re.S)
+                for child in child_sitemaps[:10]:
+                    if len(urls) >= max_urls:
+                        break
+                    try:
+                        cresp = requests.get(child.strip(), headers={"User-Agent": USER_AGENT}, timeout=15, allow_redirects=True)
+                        if cresp.status_code != 200:
+                            continue
+                        for m in re.finditer(r"<loc>\s*(.*?)\s*</loc>", cresp.text or "", re.I | re.S):
+                            loc = m.group(1).strip()
+                            if not loc:
+                                continue
+                            if urlparse(loc).netloc.lower().replace("www.", "") != root_host.lower().replace("www.", ""):
+                                continue
+                            try:
+                                norm = vendor_crawl_site.normalize_url(loc) or loc
+                            except Exception:  # noqa: BLE001
+                                norm = loc
+                            if norm not in seen:
+                                seen.add(norm)
+                                urls.append(norm)
+                            if len(urls) >= max_urls:
+                                break
+                    except Exception:  # noqa: BLE001
+                        continue
+        except Exception:  # noqa: BLE001
+            continue
+    return urls[:max_urls]
 
 
 async def _fetch_raw_async(url: str, http_sem: asyncio.Semaphore) -> dict[str, Any]:
@@ -1967,7 +2065,20 @@ async def crawl_site_simple(
     ]
     normalized_start = vendor_crawl_site.normalize_url(start_url) or start_url
     seen.add(normalized_start)
-    queue.put_nowait(normalized_start)
+
+    # Seed the queue: try sitemap discovery first, then fall back to start URL.
+    sitemap_urls = await asyncio.to_thread(_fetch_sitemap_urls, normalized_start, max_pages)
+    if sitemap_urls:
+        for u in sitemap_urls:
+            if u not in seen:
+                seen.add(u)
+                queue.put_nowait(u)
+        # Ensure start URL is included
+        if normalized_start not in seen:
+            seen.add(normalized_start)
+            queue.put_nowait(normalized_start)
+    else:
+        queue.put_nowait(normalized_start)
     await queue.join()
     for _ in workers:
         queue.put_nowait(_STOP)

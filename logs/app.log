@@ -78484,3 +78484,101 @@ IndexError: pop from empty list
 2026-12-30T18:33:04 | ERROR | app | Mobile WriteBehindStore: DB flush failed for da826c61-4509-4931-b11e-e52a52e2ecbc: MobileAuditCheck.mark_completed() got an unexpected keyword argument 'site_score'
 2026-12-30T18:33:04 | INFO | app | [mobile.pipeline.finalize_audit] done audit_id=da826c61-4509-4931-b11e-e52a52e2ecbc status=completed rules_passed=21 rules_failed=1 coverage=0.00
 2026-12-30T18:33:04 | INFO | app | [mobile.run_audit_inline] done audit_id=da826c61-4509-4931-b11e-e52a52e2ecbc
+2026-12-31T09:44:53 | INFO | app | Celery broker pre-warm started in background
+2026-12-31T09:45:24 | INFO | app | Worker process initialized with persistent background event loop (pid=1096)
+2026-12-31T09:45:33 | INFO | app | Worker process initialized with persistent background event loop (pid=24260)
+2026-12-31T09:45:47 | INFO | app | Worker process initialized with persistent background event loop (pid=15416)
+2026-12-31T09:46:36 | INFO | app | Worker process initialized with persistent background event loop (pid=8584)
+2026-12-31T09:47:05 | INFO | app | Celery broker pre-warm started in background
+2026-12-31T09:50:10 | INFO | app | Mobile audit dispatched to Celery (queue=crawler): audit_id=04eb47fc-3b2a-4ea8-b41d-c69d336ef92a url=https://infomagine.in/ max_pages=10
+2026-12-31T09:50:10 | INFO | app | [mobile.run_audit] received audit_id=04eb47fc-3b2a-4ea8-b41d-c69d336ef92a start_url=https://infomagine.in/ max_pages=10 page_urls=['https://infomagine.in/']
+2026-12-31T09:50:10 | INFO | app | [mobile.run_audit_inline] start audit_id=04eb47fc-3b2a-4ea8-b41d-c69d336ef92a start_url=https://infomagine.in/ max_pages=10 page_urls=['https://infomagine.in/']
+2026-12-31T09:50:11 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=04eb47fc-3b2a-4ea8-b41d-c69d336ef92a url=https://infomagine.in/ index=0 total=1
+2026-12-31T09:50:12 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=04eb47fc-3b2a-4ea8-b41d-c69d336ef92a url=https://infomagine.in/ stage=static rules=11
+2026-12-31T09:50:12 | INFO | app | [mobile.pipeline.render_page] start audit_id=04eb47fc-3b2a-4ea8-b41d-c69d336ef92a url=https://infomagine.in/ page_id=04eb47fc-3b2a-4ea8-b41d-c69d336ef92a:https://infomagine.in/
+2026-12-31T09:50:28 | INFO | app | [mobile.pipeline.render_page] done audit_id=04eb47fc-3b2a-4ea8-b41d-c69d336ef92a url=https://infomagine.in/ stage=rendered rules=11
+2026-12-31T09:50:28 | INFO | app | [mobile.pipeline.finalize_audit] start audit_id=04eb47fc-3b2a-4ea8-b41d-c69d336ef92a
+2026-12-31T09:50:29 | ERROR | app | Mobile WriteBehindStore: DB flush failed for 04eb47fc-3b2a-4ea8-b41d-c69d336ef92a: MobileAuditCheck.mark_completed() got an unexpected keyword argument 'site_score'
+2026-12-31T09:50:29 | INFO | app | [mobile.pipeline.finalize_audit] done audit_id=04eb47fc-3b2a-4ea8-b41d-c69d336ef92a status=completed rules_passed=21 rules_failed=1 coverage=0.00
+2026-12-31T09:50:29 | INFO | app | [mobile.run_audit_inline] done audit_id=04eb47fc-3b2a-4ea8-b41d-c69d336ef92a
+2026-12-31T10:01:58 | INFO | app | Mobile audit dispatched to Celery (queue=crawler): audit_id=a09068cc-3135-4837-8e07-40ba6fc960c4 url=https://infomagine.in/ max_pages=10
+2026-12-31T10:01:58 | INFO | app | [mobile.run_audit] received audit_id=a09068cc-3135-4837-8e07-40ba6fc960c4 start_url=https://infomagine.in/ max_pages=10 page_urls=['https://infomagine.in/']
+2026-12-31T10:01:58 | INFO | app | [mobile.run_audit_inline] start audit_id=a09068cc-3135-4837-8e07-40ba6fc960c4 start_url=https://infomagine.in/ max_pages=10 page_urls=['https://infomagine.in/']
+2026-12-31T10:01:58 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=a09068cc-3135-4837-8e07-40ba6fc960c4 url=https://infomagine.in/ index=0 total=1
+2026-12-31T10:02:00 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=a09068cc-3135-4837-8e07-40ba6fc960c4 url=https://infomagine.in/ stage=static rules=11
+2026-12-31T10:02:00 | INFO | app | [mobile.pipeline.render_page] start audit_id=a09068cc-3135-4837-8e07-40ba6fc960c4 url=https://infomagine.in/ page_id=a09068cc-3135-4837-8e07-40ba6fc960c4:https://infomagine.in/
+2026-12-31T10:02:17 | INFO | app | [mobile.pipeline.render_page] done audit_id=a09068cc-3135-4837-8e07-40ba6fc960c4 url=https://infomagine.in/ stage=rendered rules=11
+2026-12-31T10:02:17 | INFO | app | [mobile.pipeline.finalize_audit] start audit_id=a09068cc-3135-4837-8e07-40ba6fc960c4
+2026-12-31T10:02:17 | ERROR | app | Mobile WriteBehindStore: DB flush failed for a09068cc-3135-4837-8e07-40ba6fc960c4: MobileAuditCheck.mark_completed() got an unexpected keyword argument 'site_score'
+2026-12-31T10:02:17 | INFO | app | [mobile.pipeline.finalize_audit] done audit_id=a09068cc-3135-4837-8e07-40ba6fc960c4 status=completed rules_passed=21 rules_failed=1 coverage=0.00
+2026-12-31T10:02:17 | INFO | app | [mobile.run_audit_inline] done audit_id=a09068cc-3135-4837-8e07-40ba6fc960c4
+2026-12-31T10:03:19 | INFO | app | Mobile audit dispatched to Celery (queue=crawler): audit_id=27d51ac6-44db-425b-95ce-1771e3f7d610 url=https://infomagine.in/ max_pages=10
+2026-12-31T10:03:19 | INFO | app | [mobile.run_audit] received audit_id=27d51ac6-44db-425b-95ce-1771e3f7d610 start_url=https://infomagine.in/ max_pages=10 page_urls=['https://infomagine.in/']
+2026-12-31T10:03:19 | INFO | app | [mobile.run_audit_inline] start audit_id=27d51ac6-44db-425b-95ce-1771e3f7d610 start_url=https://infomagine.in/ max_pages=10 page_urls=['https://infomagine.in/']
+2026-12-31T10:03:19 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=27d51ac6-44db-425b-95ce-1771e3f7d610 url=https://infomagine.in/ index=0 total=1
+2026-12-31T10:03:20 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=27d51ac6-44db-425b-95ce-1771e3f7d610 url=https://infomagine.in/ stage=static rules=11
+2026-12-31T10:03:20 | INFO | app | [mobile.pipeline.render_page] start audit_id=27d51ac6-44db-425b-95ce-1771e3f7d610 url=https://infomagine.in/ page_id=27d51ac6-44db-425b-95ce-1771e3f7d610:https://infomagine.in/
+2026-12-31T10:03:30 | INFO | app | [mobile.pipeline.render_page] done audit_id=27d51ac6-44db-425b-95ce-1771e3f7d610 url=https://infomagine.in/ stage=rendered rules=11
+2026-12-31T10:03:30 | INFO | app | [mobile.pipeline.finalize_audit] start audit_id=27d51ac6-44db-425b-95ce-1771e3f7d610
+2026-12-31T10:03:30 | ERROR | app | Mobile WriteBehindStore: DB flush failed for 27d51ac6-44db-425b-95ce-1771e3f7d610: MobileAuditCheck.mark_completed() got an unexpected keyword argument 'site_score'
+2026-12-31T10:03:30 | INFO | app | [mobile.pipeline.finalize_audit] done audit_id=27d51ac6-44db-425b-95ce-1771e3f7d610 status=completed rules_passed=21 rules_failed=1 coverage=0.00
+2026-12-31T10:03:30 | INFO | app | [mobile.run_audit_inline] done audit_id=27d51ac6-44db-425b-95ce-1771e3f7d610
+2026-12-31T10:04:43 | INFO | app | Mobile audit dispatched to Celery (queue=crawler): audit_id=1678c0d4-45f8-4445-bc4a-c97305fd0c3e url=https://moneymatters.co.in/ max_pages=10
+2026-12-31T10:04:43 | INFO | app | [mobile.run_audit] received audit_id=1678c0d4-45f8-4445-bc4a-c97305fd0c3e start_url=https://moneymatters.co.in/ max_pages=10 page_urls=['https://moneymatters.co.in/']
+2026-12-31T10:04:43 | INFO | app | [mobile.run_audit_inline] start audit_id=1678c0d4-45f8-4445-bc4a-c97305fd0c3e start_url=https://moneymatters.co.in/ max_pages=10 page_urls=['https://moneymatters.co.in/']
+2026-12-31T10:04:43 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=1678c0d4-45f8-4445-bc4a-c97305fd0c3e url=https://moneymatters.co.in/ index=0 total=1
+2026-12-31T10:04:44 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=1678c0d4-45f8-4445-bc4a-c97305fd0c3e url=https://moneymatters.co.in/ stage=static rules=11
+2026-12-31T10:04:44 | INFO | app | [mobile.pipeline.render_page] start audit_id=1678c0d4-45f8-4445-bc4a-c97305fd0c3e url=https://moneymatters.co.in/ page_id=1678c0d4-45f8-4445-bc4a-c97305fd0c3e:https://moneymatters.co.in/
+2026-12-31T10:04:49 | INFO | app | [mobile.pipeline.render_page] done audit_id=1678c0d4-45f8-4445-bc4a-c97305fd0c3e url=https://moneymatters.co.in/ stage=rendered rules=11
+2026-12-31T10:04:49 | INFO | app | [mobile.pipeline.finalize_audit] start audit_id=1678c0d4-45f8-4445-bc4a-c97305fd0c3e
+2026-12-31T10:04:49 | ERROR | app | Mobile WriteBehindStore: DB flush failed for 1678c0d4-45f8-4445-bc4a-c97305fd0c3e: MobileAuditCheck.mark_completed() got an unexpected keyword argument 'site_score'
+2026-12-31T10:04:49 | INFO | app | [mobile.pipeline.finalize_audit] done audit_id=1678c0d4-45f8-4445-bc4a-c97305fd0c3e status=completed rules_passed=17 rules_failed=5 coverage=0.00
+2026-12-31T10:04:49 | INFO | app | [mobile.run_audit_inline] done audit_id=1678c0d4-45f8-4445-bc4a-c97305fd0c3e
+2026-12-31T10:33:12 | INFO | app | Celery broker pre-warm started in background
+2026-12-31T10:37:44 | ERROR | app | Browser context/page failed: TargetClosedError('Target page, context or browser has been closed')
+2026-12-31T10:42:17 | ERROR | app | Browser context/page failed: TargetClosedError('Target page, context or browser has been closed')
+2026-12-31T10:47:10 | INFO | app | Mobile audit dispatched to Celery (queue=crawler): audit_id=25e3ec8c-3d4c-4c19-87f3-8a9e1cfbb1fe url=https://infomagine.in/ max_pages=10
+2026-12-31T10:47:10 | INFO | app | [mobile.run_audit] received audit_id=25e3ec8c-3d4c-4c19-87f3-8a9e1cfbb1fe start_url=https://infomagine.in/ max_pages=10 page_urls=['https://infomagine.in/']
+2026-12-31T10:47:10 | INFO | app | [mobile.run_audit_inline] start audit_id=25e3ec8c-3d4c-4c19-87f3-8a9e1cfbb1fe start_url=https://infomagine.in/ max_pages=10 page_urls=['https://infomagine.in/']
+2026-12-31T10:47:10 | INFO | app | [mobile.pipeline.crawl_page] start audit_id=25e3ec8c-3d4c-4c19-87f3-8a9e1cfbb1fe url=https://infomagine.in/ index=0 total=1
+2026-12-31T10:47:11 | INFO | app | [mobile.pipeline.crawl_page] done audit_id=25e3ec8c-3d4c-4c19-87f3-8a9e1cfbb1fe url=https://infomagine.in/ stage=static rules=11
+2026-12-31T10:47:11 | INFO | app | [mobile.pipeline.render_page] start audit_id=25e3ec8c-3d4c-4c19-87f3-8a9e1cfbb1fe url=https://infomagine.in/ page_id=25e3ec8c-3d4c-4c19-87f3-8a9e1cfbb1fe:https://infomagine.in/
+2026-12-31T10:47:22 | INFO | app | [mobile.pipeline.render_page] done audit_id=25e3ec8c-3d4c-4c19-87f3-8a9e1cfbb1fe url=https://infomagine.in/ stage=rendered rules=11
+2026-12-31T10:47:22 | INFO | app | [mobile.pipeline.finalize_audit] start audit_id=25e3ec8c-3d4c-4c19-87f3-8a9e1cfbb1fe
+2026-12-31T10:47:23 | ERROR | app | Mobile WriteBehindStore: DB flush failed for 25e3ec8c-3d4c-4c19-87f3-8a9e1cfbb1fe: MobileAuditCheck.mark_completed() got an unexpected keyword argument 'site_score'
+2026-12-31T10:47:23 | INFO | app | [mobile.pipeline.finalize_audit] done audit_id=25e3ec8c-3d4c-4c19-87f3-8a9e1cfbb1fe status=completed rules_passed=21 rules_failed=1 coverage=0.00
+2026-12-31T10:47:23 | INFO | app | [mobile.run_audit_inline] done audit_id=25e3ec8c-3d4c-4c19-87f3-8a9e1cfbb1fe
+2026-12-31T10:51:08 | ERROR | app | Browser context/page failed: TargetClosedError('Target page, context or browser has been closed')
+2026-12-31T10:53:22 | ERROR | app | Browser context/page failed: TargetClosedError('Target page, context or browser has been closed')
+2026-12-31T11:00:37 | ERROR | app | Browser context/page failed: TargetClosedError('Target page, context or browser has been closed')
+2026-12-31T11:02:32 | ERROR | app | Browser context/page failed: TargetClosedError('Target page, context or browser has been closed')
+2026-12-31T11:10:37 | ERROR | app | Browser context/page failed: TargetClosedError('Target page, context or browser has been closed')
+2026-12-31T11:13:04 | ERROR | app | Browser context/page failed: TargetClosedError('Target page, context or browser has been closed')
+2026-12-31T11:17:28 | ERROR | app | Browser context/page failed: TargetClosedError('Target page, context or browser has been closed')
+2026-12-31T11:22:57 | ERROR | app | Browser context/page failed: TargetClosedError('Target page, context or browser has been closed')
+2026-12-31T11:38:03 | INFO | app | Celery broker pre-warm started in background
+2026-12-31T11:38:15 | INFO | app | Celery broker pre-warm started in background
+2026-12-31T11:38:16 | ERROR | app | GEO crawl worker failed for https://example.com/
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\geo\geo_check_service.py", line 2021, in _crawl_worker
+    if _same_host(href, root_host) and normalized_href not in seen:
+       ^^^^^^^^^^
+NameError: name '_same_host' is not defined
+2026-12-31T11:39:33 | ERROR | app | GEO crawl worker failed for https://example.com/
+Traceback (most recent call last):
+  File "I:\Priti\PROJECTS\Automated SEO & Website Audit Tool\backend\app\modules\category_check\geo\geo_check_service.py", line 2021, in _crawl_worker
+    if _same_host(href, root_host) and normalized_href not in seen:
+       ^^^^^^^^^^
+NameError: name '_same_host' is not defined
+2026-12-31T11:40:23 | INFO | app | Celery broker pre-warm started in background
+2026-12-31T11:43:59 | INFO | app | Celery broker pre-warm started in background
+2026-12-31T11:44:01 | INFO | app | Worker process initialized with persistent background event loop (pid=19864)
+2026-12-31T11:45:13 | ERROR | app | Browser context/page failed: TargetClosedError('Target page, context or browser has been closed')
+2026-12-31T11:46:06 | ERROR | app | Browser context/page failed: TargetClosedError('Target page, context or browser has been closed')
+2026-12-31T11:48:41 | ERROR | app | Browser context/page failed: TargetClosedError('Target page, context or browser has been closed')
+2026-12-31T11:49:32 | INFO | app | Celery broker pre-warm started in background
+2026-12-31T11:51:41 | INFO | app | Celery broker pre-warm started in background
+2026-12-31T11:51:59 | INFO | app | Worker process initialized with persistent background event loop (pid=21652)
+2026-12-31T11:52:18 | INFO | app | Worker process initialized with persistent background event loop (pid=25248)
+2026-12-31T11:52:23 | ERROR | app | Browser context/page failed: TargetClosedError('Target page, context or browser has been closed')
+2026-12-31T11:52:55 | INFO | app | Worker process initialized with persistent background event loop (pid=22592)
