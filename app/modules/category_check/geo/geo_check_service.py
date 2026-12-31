@@ -1877,6 +1877,7 @@ async def _crawl_worker(
     max_pages: int,
     browser_sem: asyncio.Semaphore,
     http_sem: asyncio.Semaphore,
+    on_event: Any = None,
 ) -> None:
     """Worker loop: pull a URL, claim a slot atomically, fetch raw + render,
     apply the raw/render matrix, extract features, enqueue child links."""
@@ -1889,15 +1890,24 @@ async def _crawl_worker(
             async with claim_lock:
                 if claimed_count[0] >= max_pages:
                     claimed_count[0] += 1
-                    queue.task_done()
                     continue
                 claimed_count[0] += 1
             seen.add(url)
-
-            # Fetch raw HTML off the loop and render in the browser.
-            raw_result = await _fetch_raw_async(url, http_sem)
+            page_number = claimed_count[0]
+            if on_event:
+                try:
+                    on_event("page_started", {
+                        "url": url,
+                        "page_number": page_number,
+                        "total_pages": max_pages,
+                    })
+                except Exception:  # noqa: BLE001
+                    pass
+            # Rendering is the primary content source; raw is only for
+            # technical-accessibility measurement (words_without_js).
             async with browser_sem:
                 rendered_result = await _render_page_async(url)
+            raw_result = await _fetch_raw_async(url, http_sem)
 
             raw_ok = _is_2xx_html(raw_result["status"], raw_result["content_type"])
             rendered_ok = _is_2xx_html(rendered_result["status"], rendered_result["content_type"]) and bool(rendered_result["html"])
@@ -1912,24 +1922,25 @@ async def _crawl_worker(
             raw_non_html = (200 <= raw_result["status"] < 300) and not raw_ok
             non_html_render = (200 <= rendered_result["status"] < 300) and not rendered_ok and not render_error
 
-            if raw_ok and rendered_ok:
+            if rendered_ok:
+                # Rendering succeeded — rendered HTML is always the content source.
+                # Raw is used only for technical accessibility (words_without_js).
                 content_source = "rendered"
-                technical_source = "raw"
-                if (raw_result["final_url"] != rendered_result["final_url"]
-                        or raw_result["content_type"] != rendered_result["content_type"]):
+                technical_source = "raw" if raw_ok else "none"
+                # Status mismatch when raw and rendered disagree (different URL,
+                # content type, or raw not being a valid 2xx HTML response).
+                if not raw_ok or (raw_result["final_url"] != rendered_result["final_url"]
+                                 or raw_result["content_type"] != rendered_result["content_type"]):
                     status_mismatch = True
-            elif raw_ok and not rendered_ok:
+            elif raw_ok:
+                # Render failed but raw succeeded — fall back to raw.
                 content_source = "raw"
                 technical_source = "raw"
                 render_fallback = True
                 status_mismatch = True
                 skip_reason = f"render_error: {rendered_result['error']}" if rendered_result["error"] else "render returned no HTML"
-            elif not raw_ok and rendered_ok:
-                content_source = "rendered"
-                technical_source = "none"
-                status_mismatch = True
-                skip_reason = f"raw_status={raw_result['status']} raw_content_type={raw_result['content_type']}"
-            elif not raw_ok and not rendered_ok:
+            else:
+                # Both failed — skip.
                 content_source = "none"
                 technical_source = "none"
                 skipped = True
@@ -1981,12 +1992,13 @@ async def _crawl_worker(
                 features["non_html_render"] = non_html_render
                 features["content_source"] = content_source
                 features["technical_source"] = technical_source
-                # Canonical-based dedup (Approach B): skip if canonical already seen.
+                # NOTE: Do NOT skip pages based on rel=canonical.
+                # A page with a canonical pointing elsewhere is still a real,
+                # crawlable URL and must be scored for GEO/SEO audit purposes.
+                # Content-level duplicates are detected separately in
+                # _detect_content_duplicates() after scoring.
                 canonical = features.get("canonical")
-                if canonical and canonical != final_url and canonical in seen:
-                    skipped = True
-                    skip_reason = "duplicate canonical URL"
-                elif canonical:
+                if canonical and canonical not in seen:
                     seen.add(canonical)
 
             page_result = {
@@ -2018,6 +2030,19 @@ async def _crawl_worker(
                 "skip_reason": skip_reason,
             }
             results.append(page_result)
+            if on_event:
+                try:
+                    on_event("page_completed", {
+                        "url": final_url if content_source != "none" else url,
+                        "page_number": page_number,
+                        "total_pages": max_pages,
+                        "status_code": status if content_source != "none" else 0,
+                        "skipped": skipped,
+                        "content_source": content_source,
+                        "pages_done": len(results),
+                    })
+                except Exception:  # noqa: BLE001
+                    pass
 
             # Enqueue child links from the content-source HTML; stop once the cap is reached.
             if content_source != "none" and not skipped:
@@ -2044,6 +2069,7 @@ async def crawl_site_simple(
     concurrency: int = 5,
     browser_concurrency: int = 5,
     http_concurrency: int = 5,
+    on_event: Any = None,
 ) -> list[dict[str, Any]]:
     """BFS crawl with a dual-semaphore worker pool (mirrors crawler orchestrator).
 
@@ -2060,7 +2086,7 @@ async def crawl_site_simple(
     http_sem = asyncio.Semaphore(max(1, http_concurrency))
 
     workers = [
-        asyncio.create_task(_crawl_worker(queue, seen, results, claim_lock, claimed_count, max_pages, browser_sem, http_sem))
+        asyncio.create_task(_crawl_worker(queue, seen, results, claim_lock, claimed_count, max_pages, browser_sem, http_sem, on_event))
         for _ in range(max(1, concurrency))
     ]
     normalized_start = vendor_crawl_site.normalize_url(start_url) or start_url
@@ -2377,7 +2403,7 @@ class GeoCheckService:
             raise ValueError(f"max_pages must be between 1 and {MAX_PAGES}")
         if on_event:
             on_event("crawl_started", {"start_url": start_url, "max_pages": self.max_pages})
-        pages = await crawl_site_simple(start_url, max_pages=self.max_pages, concurrency=self.concurrency, browser_concurrency=self.browser_concurrency, http_concurrency=self.http_concurrency)
+        pages = await crawl_site_simple(start_url, max_pages=self.max_pages, concurrency=self.concurrency, browser_concurrency=self.browser_concurrency, http_concurrency=self.http_concurrency, on_event=on_event)
         if on_event:
             on_event("crawl_completed", {"pages_done": len(pages)})
 

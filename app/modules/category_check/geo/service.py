@@ -6,6 +6,7 @@ import json
 import re
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import urlparse
@@ -42,6 +43,7 @@ except ImportError:
 
 DEFAULT_MAX_PAGES = 100
 MAX_PAGES = 500
+GEO_CRAWL_CONCURRENCY = 8
 SEMANTIC_REVIEW_PAGE_LIMIT = 10
 DATAFORSEO_SCRAPER_ENDPOINT = (
     "https://api.dataforseo.com/v3/ai_optimization/"
@@ -692,6 +694,7 @@ class GeoAuditService:
         location_code: int = 2840,
         language_code: str = "en",
         on_event: Callable[[str, dict[str, Any]], None] | None = None,
+        concurrency: int = GEO_CRAWL_CONCURRENCY,
     ) -> dict[str, Any]:
         if not 1 <= max_pages <= MAX_PAGES:
             raise ValueError(f"max_pages must be between 1 and {MAX_PAGES}")
@@ -743,33 +746,12 @@ class GeoAuditService:
                     or vendor_crawl_site.normalize_url(url)
                     or url
                 )
-                try:
-                    page_context[normalized] = _extract_page_features(html, normalized)
-                except Exception as exc:
-                    logger.warning("GEO page parsing failed for %s: %s", normalized, exc)
-                    page_context[normalized] = {
-                        "url": normalized,
-                        "title": "",
-                        "description": "",
-                        "headings": [],
-                        "question_headings": [],
-                        "word_count": 0,
-                        "paragraph_count": 0,
-                        "answer_block_count": 0,
-                        "short_paragraph_ratio": 0.0,
-                        "list_count": 0,
-                        "table_count": 0,
-                        "image_count": 0,
-                        "video_count": 0,
-                        "external_citation_count": 0,
-                        "has_author": False,
-                        "has_publication_date": False,
-                        "schema_entities": [],
-                        "schema_types": [],
-                        "hidden_ai_directives": [],
-                        "excerpt": "",
-                        "parse_error": f"{type(exc).__name__}: {exc}",
-                    }
+                page_context[normalized] = {
+                    "_raw_html": html,
+                    "_raw_url": normalized,
+                    "_raw_status": result["status"],
+                    "_raw_content_type": content_type,
+                }
                 pages_seen += 1
                 if on_event:
                     on_event(
@@ -810,6 +792,62 @@ class GeoAuditService:
         pages = crawl.get("pages", [])
         if not isinstance(pages, list):
             raise GeoAuditError("Vendor crawler returned an invalid pages collection.")
+
+        # Extract page features concurrently to cut crawl time.
+        # The vendor crawler fetches pages sequentially; BeautifulSoup parsing is
+        # CPU-bound and was previously done inline inside each fetcher call.  Deferring
+        # it to a thread pool lets all fetched pages be parsed in parallel after the
+        # crawl finishes, instead of one at a time during the crawl loop.
+        _concurrency = min(concurrency, max(1, len(page_context))) if page_context else 1
+
+        def _extract_features_one(
+            normalized: str, data: dict[str, Any]
+        ) -> tuple[str, dict[str, Any]]:
+            html = data.pop("_raw_html", "")
+            raw_url = data.pop("_raw_url", normalized)
+            raw_status = data.pop("_raw_status", 0)
+            raw_content_type = data.pop("_raw_content_type", "")
+            try:
+                features = _extract_page_features(html, raw_url)
+                features["status_code"] = raw_status
+                features["content_type"] = raw_content_type
+                return normalized, features
+            except Exception as exc:
+                logger.warning("GEO page feature extraction failed for %s: %s", normalized, exc)
+                return normalized, {
+                    "url": raw_url,
+                    "title": "",
+                    "description": "",
+                    "headings": [],
+                    "question_headings": [],
+                    "word_count": 0,
+                    "paragraph_count": 0,
+                    "answer_block_count": 0,
+                    "short_paragraph_ratio": 0.0,
+                    "list_count": 0,
+                    "table_count": 0,
+                    "image_count": 0,
+                    "video_count": 0,
+                    "external_citation_count": 0,
+                    "has_author": False,
+                    "has_publication_date": False,
+                    "schema_entities": [],
+                    "schema_types": [],
+                    "hidden_ai_directives": [],
+                    "excerpt": "",
+                    "parse_error": f"{type(exc).__name__}: {exc}",
+                }
+
+        if page_context:
+            with ThreadPoolExecutor(max_workers=_concurrency) as executor:
+                futures = {
+                    executor.submit(_extract_features_one, normalized, data): normalized
+                    for normalized, data in page_context.items()
+                }
+                for future in as_completed(futures):
+                    normalized, features = future.result()
+                    page_context[normalized] = features
+
         page_lookup = {key.rstrip("/"): features for key, features in page_context.items()}
         analyzed_pages: list[dict[str, Any]] = []
         for page in pages:

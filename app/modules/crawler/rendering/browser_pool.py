@@ -3,19 +3,29 @@ BrowserPool - Manages Playwright browser processes and isolated contexts safely.
 """
 import asyncio
 from contextlib import asynccontextmanager
-from typing import AsyncGenerator, Optional
+from typing import TYPE_CHECKING, Any, AsyncGenerator, Optional
 
 from app.core.logger import logger
 from app.modules.crawler.config import CrawlConfig
 
+if TYPE_CHECKING:
+    from playwright.async_api import Browser, BrowserContext, Page
+
 try:
-    from playwright.async_api import Browser, BrowserContext, Page, async_playwright
+    from playwright.async_api import async_playwright
+    from playwright.async_api import Browser as _Browser
+    from playwright.async_api import BrowserContext as _BrowserContext
+    from playwright.async_api import Page as _Page
+    Browser = _Browser
+    BrowserContext = _BrowserContext
+    Page = _Page
     PLAYWRIGHT_AVAILABLE = True
 except ImportError:
     PLAYWRIGHT_AVAILABLE = False
-    Browser = Any = object
-    BrowserContext = Any = object
-    Page = Any = object
+    Browser = Any  # type: ignore[misc, assignment]
+    BrowserContext = Any  # type: ignore[misc, assignment]
+    Page = Any  # type: ignore[misc, assignment]
+    async_playwright = None  # type: ignore[assignment]
 
 
 class BrowserPool:
